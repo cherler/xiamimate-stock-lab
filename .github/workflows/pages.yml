@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'LICENSING.md'
       - 'pages/**'
       - 'apps/web/**'
       - 'scripts/test-pages-ui.mjs'
@@ -36,6 +39,8 @@ jobs:
         run: npm run build:pages
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
+      - name: Include software license and notices
+        run: cp LICENSE NOTICE LICENSING.md dist/pages/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/pages
