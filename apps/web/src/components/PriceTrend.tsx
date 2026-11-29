@@ -49,7 +49,10 @@ interface EventMarker {
   bar: PriceBar;
 }
 
+type ReplayPrompt = { date:string; label:string; onSelect:()=>void };
+
 interface PriceTrendProps {
+  replayPrompts?: ReplayPrompt[];
   bars: PriceBar[];
   high52w?: number | null;
   low52w?: number | null;
@@ -71,7 +74,7 @@ function currency(value: number): string {
   return `¥ ${value.toFixed(2)}`;
 }
 
-export function PriceTrend({ bars, high52w = null, low52w = null, events = [] }: PriceTrendProps) {
+export function PriceTrend({ bars, high52w = null, low52w = null, events = [], replayPrompts = [] }: PriceTrendProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [rangeKey, setRangeKey] = useState<RangeKey>("6m");
 
@@ -143,14 +146,19 @@ export function PriceTrend({ bars, high52w = null, low52w = null, events = [] }:
     const chart = echarts.init(chartRef.current, undefined, {
       renderer: "canvas",
     });
-    chart.setOption(buildPriceTrendOption({ ...view, markers, high52w, low52w }));
+    const dates = new Set(view.displayed.map(bar => bar.trade_date));
+    const prompts = replayPrompts.filter(prompt => dates.has(prompt.date));
+    chart.setOption(buildPriceTrendOption({ ...view, markers, high52w, low52w, replayPrompts: prompts }));
+    chart.on("click", event => {
+      if (event.seriesId === "replay-prompt") prompts[event.dataIndex]?.onSelect();
+    });
     const resize = () => chart.resize();
     window.addEventListener("resize", resize);
     return () => {
       window.removeEventListener("resize", resize);
       chart.dispose();
     };
-  }, [view, markers, high52w, low52w]);
+  }, [view, markers, high52w, low52w, replayPrompts]);
 
   return (
     <div className="chart-block">
@@ -210,6 +218,7 @@ export function PriceTrend({ bars, high52w = null, low52w = null, events = [] }:
 }
 
 interface PriceOptionInput {
+  replayPrompts?: ReplayPrompt[];
   displayed: PriceBar[];
   ma20: (number | null)[];
   ma60: (number | null)[];
@@ -219,7 +228,7 @@ interface PriceOptionInput {
 }
 
 /** 纯函数：便于在无浏览器环境下渲染同一份配置做检查。 */
-export function buildPriceTrendOption({ displayed, ma20, ma60, markers, high52w, low52w }: PriceOptionInput) {
+export function buildPriceTrendOption({ displayed, ma20, ma60, markers, high52w, low52w, replayPrompts = [] }: PriceOptionInput) {
   const axisDates = displayed.map((bar) => bar.trade_date);
   const closes = displayed.map((bar) => bar.close);
   const highest = Math.max(...closes);
@@ -353,6 +362,7 @@ export function buildPriceTrendOption({ displayed, ma20, ma60, markers, high52w,
             `<span style="color:${color}">◆</span> ${marker.event.category}（${EVENT_LABEL[marker.event.importance] ?? "中"}）：${marker.event.title}`,
           );
         });
+        if (replayPrompts.some(r=>r.date===bar.trade_date)) lines.push("？ 点标记尝试当天的模拟抉择");
         return lines.join("<br/>");
       },
     },
@@ -472,6 +482,11 @@ export function buildPriceTrendOption({ displayed, ma20, ma60, markers, high52w,
         z: 3,
         lineStyle: { color: chartPalette.slate, width: 1.2, type: "dashed" },
         itemStyle: { color: chartPalette.slate },
+      },
+      {
+        id:"replay-prompt",name:"模拟抉择",type:"scatter",symbol:"pin",symbolSize:31,z:11,
+        itemStyle:{color:chartPalette.blue},label:{show:true,formatter:"?",color:"#fff",fontWeight:"bold"},
+        data:replayPrompts.map(r=>({name:r.label,value:[r.date,displayed.find(b=>b.trade_date===r.date)?.close]})),
       },
       {
         name: "已记录事件",

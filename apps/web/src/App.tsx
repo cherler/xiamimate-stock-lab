@@ -1,3 +1,4 @@
+import { MarketReplayContext, MarketReplayEntry } from "./components/MarketReplayContext";
 import { responseCompany } from "./lib/response";
 import { apiUrl, ROUTE_BASE, STATIC_PREVIEW, appHref, appPathname } from "./config";
 import { formatDateTime } from "./lib/datetime";
@@ -42,7 +43,7 @@ import {
   Workflow,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 
 import {
@@ -2574,6 +2575,7 @@ function BriefEventRow({ event, company, onArchived }: { event: CompanyCalendarE
 
 function MarketFactsPanel({ company, refreshing, onRefresh }: { company: CompanyDetail; refreshing: boolean; onRefresh: () => void }) {
   const history = company.market_history;
+  const replayPrompts = useContext(MarketReplayContext)(company.id);
   const intervals = history ? [
     { label: "5 个交易日", value: history.price_5d_change },
     { label: "20 个交易日", value: history.price_20d_change },
@@ -2594,7 +2596,7 @@ function MarketFactsPanel({ company, refreshing, onRefresh }: { company: Company
     {!history && <div className="market-history-empty">尚未同步日线。点击右上角即可加载真实的价格趋势和区间表现。</div>}
     {history && <>
       <div className="market-intervals">{intervals.map((item) => <div key={item.label}><span>{item.label}</span><strong className={item.value !== null && item.value < 0 ? "quote-down" : "quote-up"}>{formatMarketChange(item.value)}</strong></div>)}</div>
-      <Suspense fallback={<div className="trend-loading">正在绘制真实日线走势…</div>}><PriceTrend bars={history.bars} high52w={company.high_52w} low52w={company.low_52w} events={company.events} /></Suspense>
+      <Suspense fallback={<div className="trend-loading">正在绘制真实日线走势…</div>}><PriceTrend bars={history.bars} high52w={company.high_52w} low52w={company.low_52w} events={company.events} replayPrompts={replayPrompts} /></Suspense>
       <p className="market-history-note">{history.adjusted} · 截止 {history.latest_trade_date} · {history.source} · 同步于 {formatDateTime(history.refreshed_at)}</p>
     </>}
   </section>;
@@ -3300,7 +3302,7 @@ function CompanyDetailPage({ companyId, onBack, onArchiveChanged, assistantRevis
     const url = new URL(window.location.href);
     if (next === "brief") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
-    window.history.replaceState({}, "", `${url.pathname}${url.search}`);
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   }
   useEffect(() => {
     const handlePop = () => setTab(tabFromSearch());
@@ -3448,7 +3450,7 @@ function CompanyDetailPage({ companyId, onBack, onArchiveChanged, assistantRevis
           <SchedulePanel companyId={company.id} />
         </Suspense>
       </section></>}
-    {tab === "market" && <><TimelinePanel companyId={company.id} /><MarketFactsPanel company={company} refreshing={marketRefreshing} onRefresh={() => void refreshHistory()} /><ValuationPanel company={company} refreshing={valuationRefreshing} onRefresh={() => void refreshValuation()} /><details className="company-subpanel"><summary><span>我的估值</span><em>把假设换算成三种情景</em></summary><Suspense fallback={<div className="empty-state">正在加载估值模型…</div>}><ValuationScenarios companyId={company.id} /></Suspense></details></>}
+    {tab === "market" && <><MarketReplayEntry companyId={company.id} /><TimelinePanel companyId={company.id} /><MarketFactsPanel company={company} refreshing={marketRefreshing} onRefresh={() => void refreshHistory()} /><ValuationPanel company={company} refreshing={valuationRefreshing} onRefresh={() => void refreshValuation()} /><details className="company-subpanel"><summary><span>我的估值</span><em>把假设换算成三种情景</em></summary><Suspense fallback={<div className="empty-state">正在加载估值模型…</div>}><ValuationScenarios companyId={company.id} /></Suspense></details></>}
     {tab === "finance" && <><FinancialFactsPanel company={company} refreshing={financialRefreshing} onRefresh={() => void refreshFinancials()} />
       {/* **不另开一个标签页。** 这就是财务的一部分——只不过通用财务表回答的是
           「它赚了多少」，而这几条回答「这门生意该盯什么」。分成两个标签页，

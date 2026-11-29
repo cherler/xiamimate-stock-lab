@@ -1,0 +1,102 @@
+{
+  "schema": "fictional-openings-v1",
+  "holdSessions": 2,
+  "cases": [
+    {
+      "companyId": 1,
+      "symbol": "990001",
+      "decisionDate": "2026-09-14",
+      "opening": 22.34,
+      "exitDate": "2026-09-16",
+      "exitOpen": 22.73
+    },
+    {
+      "companyId": 1,
+      "symbol": "990001",
+      "decisionDate": "2026-11-09",
+      "opening": 25.27,
+      "exitDate": "2026-11-11",
+      "exitOpen": 25.13
+    },
+    {
+      "companyId": 2,
+      "symbol": "990002",
+      "decisionDate": "2026-09-14",
+      "opening": 30.59,
+      "exitDate": "2026-09-16",
+      "exitOpen": 30.94
+    },
+    {
+      "companyId": 2,
+      "symbol": "990002",
+      "decisionDate": "2026-10-19",
+      "opening": 31.6,
+      "exitDate": "2026-10-21",
+      "exitOpen": 31.71
+    },
+    {
+      "companyId": 3,
+      "symbol": "990003",
+      "decisionDate": "2026-09-14",
+      "opening": 37.7,
+      "exitDate": "2026-09-16",
+      "exitOpen": 37.87
+    },
+    {
+      "companyId": 3,
+      "symbol": "990003",
+      "decisionDate": "2026-10-19",
+      "opening": 36.56,
+      "exitDate": "2026-10-21",
+      "exitOpen": 36.57
+    },
+    {
+      "companyId": 4,
+      "symbol": "990004",
+      "decisionDate": "2026-09-14",
+      "opening": 42.98,
+      "exitDate": "2026-09-16",
+      "exitOpen": 43.01
+    },
+    {
+      "companyId": 4,
+      "symbol": "990004",
+      "decisionDate": "2026-10-19",
+      "opening": 41.24,
+      "exitDate": "2026-10-21",
+      "exitOpen": 41.33
+    },
+    {
+      "companyId": 5,
+      "symbol": "990005",
+      "decisionDate": "2026-09-14",
+      "opening": 47.45,
+      "exitDate": "2026-09-16",
+      "exitOpen": 47.51
+    },
+    {
+      "companyId": 5,
+      "symbol": "990005",
+      "decisionDate": "2026-10-19",
+      "opening": 47.3,
+      "exitDate": "2026-10-21",
+      "exitOpen": 47.6
+    },
+    {
+      "companyId": 6,
+      "symbol": "990006",
+      "decisionDate": "2026-09-14",
+      "opening": 52.85,
+      "exitDate": "2026-09-16",
+      "exitOpen": 53.09
+    },
+    {
+      "companyId": 6,
+      "symbol": "990006",
+      "decisionDate": "2026-10-19",
+      "opening": 55.12,
+      "exitDate": "2026-10-21",
+      "exitOpen": 55.56
+    }
+  ]
+}

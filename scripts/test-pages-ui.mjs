@@ -13,6 +13,7 @@ const win = dom.window;
 for (const key of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLTextAreaElement','Element','Node','MutationObserver','CustomEvent','Event','MouseEvent','PopStateEvent','localStorage','getComputedStyle']) {
   Object.defineProperty(globalThis,key,{configurable:true,value:key==='window'?win:win[key]});
 }
+globalThis.requestAnimationFrame = cb=>win.requestAnimationFrame(cb);
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 win.ResizeObserver=globalThis.ResizeObserver;
 win.matchMedia=() => ({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
@@ -72,6 +73,29 @@ try {
   await until(()=>!document.querySelector('dialog'),'close note');
   click('.topbar button','写下一个判断');
   await until(()=>document.querySelector('dialog[open]'),'shared write entry');
+  click('dialog button','关闭笔记');
+  click('.pages-banner a','挑战 Agent');
+  await until(()=>document.querySelector('.replay-dialog[open]'),'blind replay on existing company route');
+  assert.ok(win.location.hash.includes('/companies/1'));
+  assert.ok(document.body.textContent.includes('后续走势'));
+  assert.equal(document.querySelector('.app-shell'),null,'later company data is not mounted behind the decision');
+  assert.equal(document.querySelector('.replay-totals'),null);
+  click('.replay-actions button','我会买入');
+  await until(()=>document.querySelector('.replay-totals'),'revealed result');
+  assert.ok(document.querySelector('.replay-ticket').textContent.includes('32.23'));
+  assert.ok(document.querySelector('.replay-ticket').textContent.includes('Agent · 跳过'));
+  click('.replay-again button','换一个决策日');
+  await until(()=>document.querySelector('.replay-actions'),'new blind decision');
+  assert.ok(win.location.search.includes('2026-11-09'));
+  click('.replay-actions button','这次跳过');
+  await until(()=>document.querySelector('.replay-again'),'second reveal');
+  click('.replay-again button','重做本题');
+  await until(()=>document.querySelector('.replay-actions'),'reset both choices');
+  click('.replay-top button','返回公司行情');
+  await until(()=>document.querySelector('.replay-entry'),'back to actual company market tab');
+  assert.ok(!win.location.search.includes('replay=') && win.location.hash==='#/companies/1');
+  click('.replay-entry button','09-14');
+  await until(()=>document.querySelector('.replay-dialog[open]'),'company chart replay entry');
   assert.equal(outbound,0,'Static mode must not call a backend');
   assert.deepEqual(failures,[],'No React errors');
   console.log('PASS: original navigation, company detail, tracking, portfolio, chains, methods, local note save and no API requests');

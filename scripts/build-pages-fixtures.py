@@ -14,6 +14,8 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
+from pages_replay_quotes import fictional_open, replay_quotes
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api"))
 
@@ -69,7 +71,7 @@ async def generate(folder: Path):
         prices=[]
         for n, day in enumerate(reversed(days)):
             close=round((18+i*5)*(1+n*.0008)+math.sin(n/19+i)*2+math.sin(n/4)*.35,2)
-            prices.append((symbol,day.isoformat(),close,round(close*.995,2),round(close*1.018,2),round(close*.981,2),1000000+n*500,close*(1000000+n*500),round((close/prices[-1][2]-1)*100,2) if prices else 0,source,as_of))
+            prices.append((symbol,day.isoformat(),close,fictional_open(close),round(close*1.018,2),round(close*.981,2),1000000+n*500,close*(1000000+n*500),round((close/prices[-1][2]-1)*100,2) if prices else 0,source,as_of))
         price=prices[-1][2]
         with connection() as conn:
             conn.executemany('INSERT INTO price_bars(symbol,trade_date,close,open_price,high,low,volume,amount,change_percent,source,refreshed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',prices)
@@ -157,6 +159,8 @@ async def generate(folder: Path):
         if key.startswith('/api/v1/heatmap') and isinstance(value,dict):value['scope_label']='六家虚构样例'
     output=ROOT/'pages/src/fixtures.json'
     output.write_text(json.dumps({'fictional':True,'as_of':as_of,'responses':result},ensure_ascii=False,separators=(',',':')))
+    quotes=replay_quotes({'fictional':True,'responses':result})
+    (output.parent/'replay-openings.json').write_text(json.dumps(quotes,indent=2,ensure_ascii=False)+'\n')
     print(f'Captured {len(result)} responses, {len(ids)} fictional companies; {output.stat().st_size} bytes')
     await client.aclose()
 

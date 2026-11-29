@@ -1,10 +1,14 @@
-import { StrictMode, useEffect, useRef, useState, type FormEvent } from "react";
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { appHref, appPathname } from "../../apps/web/src/config";
+import { MarketReplayContext } from "../../apps/web/src/components/MarketReplayContext";
+import openings from "./replay-openings.json" with { type: "json" };
 import App from "../../apps/web/src/App";
 import { ErrorBoundary } from "../../apps/web/src/ErrorBoundary";
 import { MAX_NOTES, STORAGE_KEY, parseNotebook, serializeNotebook, mergeNotes, type Note } from "./notebook";
 import "../../apps/web/src/styles.css";
 import "./style.css";
+import "./decision-replay.css";
 
 const REPO = 'https://github.com/cherler/xiamimate-stock-lab';
 
@@ -63,7 +67,43 @@ function Guide({ close }: { close: () => void }) {
   return <dialog className="pages-dialog pages-guide" ref={ref} onCancel={close}><header><h2>同一个虾米看股，两种运行方式</h2><button className="secondary-action" onClick={close}>关闭说明</button></header><h3>Pages：原站界面，虚构样例</h3><p>复用原站页面、导航、图表与估值组件。可以浏览公司档案、财务、产业链、持仓账本和应对报告，修改估值假设试算，并把个人想法保存在浏览器笔记。页面中的公司、行情、持仓、研究结论全部是虚构演示，不能当作真实投资分析。</p><h3>完整服务：接入自己的数据与助手</h3><p>行情同步、AI 研究、文件解析、飞书、自动提醒和数据库保存需要后台。Pages 不请求作者的接口，也不会把示例按钮的点击假装成已执行。</p><p><a href="https://xiamimate.com/stocks/">打开完整在线服务</a>（个人维护，可能随时关闭、链接失效）</p><h3>下载完整源码，在本机运行</h3><p>前端、API、CLI、MCP 与飞书助手都在同一仓库。</p><p><a href={REPO}>完整源码</a> · <a href={`${REPO}/blob/main/README.md`}>安装说明</a> · <a href={`${REPO}/blob/main/apps/assistant/README.md`}>飞书接入</a> · <a href={`${REPO}/blob/main/docs/PAGES.md`}>Pages 部署</a></p></dialog>;
 }
 
+const DecisionReplay = lazy(async () => ({ default: (await import("./DecisionReplay")).DecisionReplay }));
+const publicCases = openings.cases.map(({symbol,companyId,decisionDate})=>({id:symbol+'-'+decisionDate,companyId,decisionDate}));
+
+function replayAtLocation() {
+  const match = /^\/companies\/(\d+)$/.exec(appPathname());
+  const query = new URLSearchParams(window.location.search);
+  const id = query.get('replay');
+  if (!match || query.get('tab')!=='market' || !id) return null;
+  return publicCases.find(c=>c.companyId===Number(match[1]) && (id==='1' || c.id===id)) ?? null;
+}
+
+function replayUrl(c: typeof publicCases[number]) {
+  return appHref(`/companies/${c.companyId}?tab=market&replay=${encodeURIComponent(c.id)}`);
+}
+
 function PagesApp() {
+  const [replay,setReplay] = useState(replayAtLocation);
+  useEffect(()=>{
+    const sync = ()=>setReplay(replayAtLocation());
+    window.addEventListener('popstate',sync);
+    window.addEventListener('hashchange',sync);
+    return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('hashchange',sync);};
+  },[]);
+  const openReplay = useCallback((id:string,replace=false)=>{
+    const c=publicCases.find(row=>row.id===id);
+    if(!c) return;
+    if(replace) window.history.replaceState(window.history.state,'',replayUrl(c));
+    else window.history.pushState({},'',replayUrl(c));
+    setReplay(c);
+  },[]);
+  const prompts=useCallback((companyId:number)=>publicCases.filter(c=>c.companyId===companyId)
+    .map(c=>({date:c.decisionDate,label:'开盘决策回放',onSelect:()=>openReplay(c.id)})),[openReplay]);
+  function closeReplay(){
+    if(!replay)return;
+    window.history.replaceState({focusReplayEntry:replay.decisionDate},'',appHref(`/companies/${replay.companyId}?tab=market`));
+    setReplay(null);
+  }
   const [notes, setNotes] = useState<{symbol:string} | null>(null), [guide, setGuide] = useState(false);
   const banner = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -73,7 +113,28 @@ function PagesApp() {
     const observer = new ResizeObserver(resize); if(banner.current)observer.observe(banner.current); resize();
     return () => {window.removeEventListener('xiami-preview-note',listener);observer.disconnect();};
   },[]);
-  return <><div ref={banner} className="pages-banner"><div><strong>虾米看股 · Pages</strong><span>原站界面 / 虚构样例 / 非实时行情</span></div><nav aria-label="Pages 工具"><button onClick={() => setNotes({symbol:''})}>我的笔记</button><button onClick={() => setGuide(true)}>使用说明</button><a href={REPO}>源码</a><a href="https://xiamimate.com/stocks/">完整在线服务 ↗</a></nav></div><App/>{notes && <Notebook symbol={notes.symbol} close={() => setNotes(null)}/>} {guide && <Guide close={() => setGuide(false)}/>}</>;
+  const lead = publicCases[0];
+  return <>
+    <div ref={banner} className="pages-banner">
+      <div><strong>虾米看股 · Pages</strong><span>原站界面 / 虚构样例 / 非实时行情</span></div>
+      <nav aria-label="Pages 工具">
+        {lead && <a href={replayUrl(lead)} onClick={event=>{
+          if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
+          event.preventDefault();openReplay(lead.id);
+        }}>挑战 Agent ↗</a>}
+        <button onClick={()=>setNotes({symbol:''})}>我的笔记</button>
+        <button onClick={()=>setGuide(true)}>使用说明</button>
+        <a href={REPO}>源码</a><a href="https://xiamimate.com/stocks/">完整在线服务 ↗</a>
+      </nav>
+    </div>
+    {replay
+      ? <Suspense fallback={<p role="status">正在载入决策日的走势…</p>}>
+          <DecisionReplay key={replay.id} id={replay.id} close={closeReplay} next={id=>openReplay(id,true)}/>
+        </Suspense>
+      : <MarketReplayContext.Provider value={prompts}><App/></MarketReplayContext.Provider>}
+    {notes && <Notebook symbol={notes.symbol} close={()=>setNotes(null)}/>}
+    {guide && <Guide close={()=>setGuide(false)}/>}
+  </>;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><PagesApp/></ErrorBoundary></StrictMode>);
