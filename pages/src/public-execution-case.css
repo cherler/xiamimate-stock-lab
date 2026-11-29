@@ -1,0 +1,131 @@
+.execution-case {
+  --ex-ink: var(--ink, #183433);
+  --ex-mute: #47635e;
+  --ex-green: #176657;
+  --ex-light: #d9ece0;
+  --ex-rule: #c9d8d1;
+  --ex-warn: #88531d;
+  container-type: inline-size;
+  color: var(--ex-ink);
+  background: var(--paper, white);
+  border: 1px solid var(--ex-rule);
+  border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 32px);
+  font-variant-numeric: tabular-nums;
+}
+.execution-case *, .execution-case *::before, .execution-case *::after {box-sizing:border-box}
+.execution-case :where(h2,h3,p,dl,dd) {margin:0}
+.execution-case button {font:inherit;cursor:pointer}
+.execution-case :where(button,input,summary):focus-visible {outline:3px solid #3879aa;outline-offset:3px}
+.ex-heading,.ex-foot,.ex-foot > div,.ex-track-head,.ex-track-head > div,.ex-cap-label,.ex-panel-label,.ex-range-labels,.ex-key,.ex-key span,.ex-next,.ex-foot button,.ex-cash-bars small {display:flex;align-items:center}
+.ex-heading,.ex-foot,.ex-track-head,.ex-cap-label,.ex-range-labels {justify-content:space-between;gap:12px}
+.ex-heading {align-items:flex-end;margin-bottom:22px}
+.ex-ident,.ex-heading .ex-period small,.ex-period span,.ex-cap-label span {color:var(--ex-mute);font-size:13px}
+.ex-ident {font-weight:650}
+.ex-heading h2 {display:flex;align-items:baseline;gap:10px;font-size:clamp(25px,3vw,39px);line-height:1.1;margin:6px 0 0;letter-spacing:-.035em}
+.ex-heading h2 small {color:var(--ex-mute);font:500 14px/1.3 ui-monospace,monospace;letter-spacing:.02em}
+.ex-period {display:grid;gap:2px;text-align:right}
+.ex-stages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ex-rule);border-bottom:1px solid var(--ex-rule)}
+.ex-stages button {border:none;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;color:var(--ex-mute);display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px}
+.ex-stages button[aria-current] {border-color:var(--ex-green);color:var(--ex-green);background:#edf6ef}
+.ex-stages button:hover {background:#f2f6f2}
+.ex-stages button span {display:grid;gap:2px}
+.ex-stages small {font-size:12px}
+.ex-stages b {font-size:15px}
+.ex-body {display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);margin-top:20px}
+.ex-chart-panel {padding:6px clamp(14px,2vw,28px) 10px 0;min-width:0}
+.ex-lab {min-width:0;background:#f2f6f0;border:1px solid var(--ex-rule);border-radius:9px;padding:clamp(14px,2.3vw,25px)}
+.ex-panel-label {gap:7px;font-size:12px;font-weight:650;color:var(--ex-green)}
+.ex-body h3 {color:var(--ex-ink);font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;line-height:1.35;margin:8px 0 14px}
+.ex-axis {display:flex;justify-content:space-between;font:11px/1.4 ui-monospace,monospace;color:var(--ex-mute);margin:22px 0 10px;border-bottom:1px solid var(--ex-rule);padding-bottom:4px}
+.ex-track + .ex-track {margin-top:17px}
+.ex-track-head > div {gap:8px;flex-wrap:wrap}
+.ex-track-head > div > span,.ex-track-caption,.ex-track-head > span {font-size:12px;color:var(--ex-mute)}
+.ex-track-head > div > b {font-size:17px;font-weight:650}
+.ex-track-head > span {font-size:11px;text-align:right}
+.ex-track-head > .ex-outside {color:var(--ex-warn)}
+.ex-scale {position:relative;height:15px;margin:8px 0 4px;background-color:#e8ebe9;}
+.ex-okzone,.ex-edge,.ex-spot {position:absolute;display:block}
+.ex-okzone {height:100%;background:repeating-linear-gradient(130deg,transparent 0 4px,#46a77b2b 4px 5px),var(--ex-light)}
+.ex-edge {top:-3px;bottom:-3px;border-left:2px dashed #61766b}
+.ex-spot {top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--ex-green);box-shadow:0 0 0 2px white}
+.ex-spot-warn {background:var(--ex-warn)}
+.ex-key {gap:18px;flex-wrap:wrap;margin-top:18px;font-size:11px;color:var(--ex-mute)}
+.ex-key span {gap:5px}
+.ex-key i {display:inline-block;width:10px;height:10px}
+.ex-key span:first-child i {border-radius:50%;background:var(--ex-green)}
+.ex-key span:nth-child(2) i {width:2px;height:12px;border-left:2px dashed #61766b}
+.ex-key span:last-child i {width:15px;background:var(--ex-light);border:1px solid #aac5ad}
+.ex-cap-label {margin:14px 0 2px}
+.ex-cap-label b {font-size:24px;line-height:1.2;letter-spacing:-.025em}
+.ex-lab input[type=range] {width:100%;margin:5px 0 0;accent-color:var(--ex-green);height:24px;cursor:pointer;background:transparent;padding:0;border:0;box-shadow:none}
+.ex-range-labels,.ex-difference small {font-size:12px;color:var(--ex-mute)}
+.ex-presets {display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 14px}
+.ex-presets button,.ex-foot button,.ex-next {color:var(--ex-green);background:white;border:1px solid var(--ex-rule);border-radius:5px}
+.ex-presets button {padding:3px 8px;font-size:12px}
+.ex-presets button[aria-pressed=true] {background:var(--ex-light);border-color:#729e83}
+.ex-trial-result {background:#deecdf;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#1e5d4a}
+.ex-trial-skip {background:#f5ebd8;color:#774715}
+.ex-trial-result div {display:grid;gap:2px}
+.ex-trial-result span {font-size:12px}
+.ex-next {justify-content:space-between;gap:10px;margin-top:12px;padding:6px 10px;font-weight:600}
+.ex-next:hover,.ex-foot button:hover {border-color:var(--ex-green)}
+.ex-foot {margin-top:21px;padding-top:13px;border-top:1px solid var(--ex-rule);flex-wrap:wrap}
+.ex-foot > div {flex-wrap:wrap;gap:8px}
+.ex-foot p {font-size:12px;color:var(--ex-mute)}
+.ex-foot button {padding:6px 9px;font-size:13px;gap:5px}
+.ex-explain,.ex-lab > p {font-size:14px;line-height:1.7;color:var(--ex-mute);margin:8px 0 15px}
+.ex-plan-facts {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-plan-facts > div {display:grid;gap:4px;padding:10px 0 8px 11px;border-left:2px solid var(--ex-green)}
+.ex-plan-facts strong {color:var(--ex-ink);font-size:26px}
+.ex-plan-facts span,.ex-plan-facts small {color:var(--ex-mute);font-size:12px}
+.ex-cash-bars {display:grid;gap:12px}
+.ex-cash-bars > div {display:grid;grid-template-columns:1fr auto;gap:4px}
+.ex-cash-bars small {gap:4px;color:var(--ex-mute)}
+.ex-cash-bars i {grid-column:1/-1;height:9px;background:#748c88;border-radius:2px}
+.ex-cash-bars > div:last-child i {background:var(--ex-green)}
+.ex-cost {margin-top:16px;font-size:13px}
+.ex-cost summary {cursor:pointer;color:var(--ex-green)}
+.ex-cost dl > div,.ex-outcomes > div {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0}
+.ex-cost dt,.ex-cost > small,.ex-outcomes dt {color:var(--ex-mute)}
+.ex-outcomes dt {font-size:14px}
+.ex-outcomes dd {font-size:17px}
+.ex-difference {display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-top:1px solid var(--ex-rule);padding-top:10px;margin-top:10px}
+.ex-difference b {color:var(--ex-green);font-size:clamp(23px,3vw,30px);letter-spacing:-.03em}
+@container (max-width: 700px) {
+  .ex-body {grid-template-columns:1fr}
+  .ex-chart-panel {padding:4px 0 16px}
+}
+@container (max-width: 430px) {
+  .ex-heading {align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
+  .ex-period {display:flex;gap:10px;flex-wrap:wrap;text-align:left}
+  .ex-stages button {padding:9px 4px;gap:4px;justify-content:center}
+  .ex-stages svg {display:none}
+  .ex-stages small {font-size:11px}
+  .ex-track-head {gap:5px}
+  .ex-presets button {padding:6px 8px}
+  .ex-foot {align-items:flex-start;flex-direction:column}
+}
+@media (max-width: 520px) {
+  .main-content:has(.execution-case) > .topbar {padding-inline:8px;gap:5px}
+  .main-content:has(.execution-case) > .topbar .search-box-wrap {min-width:0;width:auto;flex:1 1 0}
+  .main-content:has(.execution-case) > .topbar .topbar-actions {gap:5px}
+  .main-content:has(.execution-case) > .topbar .topbar-actions > button {padding-inline:7px}
+}
+:root[data-theme="dark"] .execution-case {
+  --ex-mute:#b6c8c1;
+  --ex-green:#89dcc2;
+  --ex-light:#345649;
+  --ex-rule:#415952;
+  --ex-warn:#f4b674;
+}
+:root[data-theme="dark"] .ex-lab,
+:root[data-theme="dark"] .ex-stages button:hover,
+:root[data-theme="dark"] :is(.ex-presets button,.ex-foot button,.ex-next) {background:#24332d}
+:root[data-theme="dark"] .ex-stages button[aria-current],
+:root[data-theme="dark"] .ex-presets button[aria-pressed=true] {background:#2d483e}
+:root[data-theme="dark"] .ex-scale {background:#374039}
+:root[data-theme="dark"] .ex-trial-result {background:#304d40;color:#cbefdc}
+:root[data-theme="dark"] .ex-trial-skip {background:#483c30;color:#f4d5a6}

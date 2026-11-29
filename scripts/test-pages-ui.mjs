@@ -33,25 +33,90 @@ await import(pathToFileURL(output).href);
 async function until(check,label){const stop=Date.now()+6000;while(!check()){if(Date.now()>stop)throw new Error(`Timed out: ${label}\n${document.body.textContent.slice(-1600)}`);await new Promise(r=>setTimeout(r,20));}}
 async function route(path){win.history.pushState({},'',`/xiamimate-stock-lab/#${path}`);win.dispatchEvent(new win.PopStateEvent('popstate'));await new Promise(r=>setTimeout(r,180));}
 function click(selector,text){const el=[...document.querySelectorAll(selector)].find(e=>e.textContent.trim().includes(text));assert.ok(el,`Missing control: ${text}`);el.click();}
+function enterValue(input, value) {
+  assert.ok(input);
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set;
+  setter.call(input, value);
+  input.dispatchEvent(new win.Event('input', {bubbles:true}));
+}
+function caseEntry(container) {
+  return Array.from(document.querySelectorAll(container + ' button, ' + container + ' a'))
+    .find(element => element.textContent.includes('盛剑科技'));
+}
+async function checkCaseIsOpen() {
+  await until(() => win.location.hash === '#/companies/603324' &&
+    document.querySelector('.app-shell main article[aria-label="盛剑科技历史模拟工作台"]'), 'native Shengjian company workspace');
+  assert.ok(document.querySelector('.app-shell .sidebar'));
+}
 try {
   await until(()=>document.querySelector('.market-cockpit') || document.body.textContent.includes('海屿储能'),'dashboard');
   assert.equal(document.querySelectorAll('.sidebar .nav-section').length,5);
   assert.ok(document.querySelector('.pages-banner'));
-  const caseLink = document.querySelector('.pages-banner a[href="cases/shengjian/"]');
-  assert.equal(caseLink?.pathname, '/xiamimate-stock-lab/cases/shengjian/');
-  const casePage = await JSDOM.fromFile('pages/public/cases/shengjian/index.html', {runScripts:'dangerously'});
+  const discovery = caseEntry('.app-shell main');
+  assert.ok(discovery, 'case is discoverable inside the product home');
+  discovery.click();
+  await checkCaseIsOpen();
+  const stageButtons = 'nav[aria-label="决策时点"] button';
+  click(stageButtons, '发现候选');
+  await until(() => document.querySelector('.ex-plan-facts')?.textContent.includes('29.63'), 'frozen plan at discovery');
+  assert.equal(document.querySelector('.ex-outcomes'), null);
+  assert.ok(!document.querySelector('.execution-case').textContent.includes('614.59'), 'future outcome hidden at discovery');
+  click(stageButtons, '核验买价');
+  await until(() => document.querySelector('#ex-cap'), 'opening cap control');
+  click('.ex-presets button', '28.27');
+  await until(() => document.querySelector('.ex-trial-result')?.textContent.includes('跳过'), '28.27 misses 28.2741');
+  click(stageButtons, '复盘退出');
+  await until(() => document.querySelector('.ex-difference')?.textContent.includes('−¥614.59'), 'skipping misses net gain');
+  click(stageButtons, '核验买价');
+  await until(() => document.querySelector('#ex-cap'), 'return to price check');
+  click('.ex-presets button', '28.28');
+  await until(() => document.querySelector('.ex-trial-result')?.textContent.includes('模拟成交'), '28.28 admits 28.2741');
+  click(stageButtons, '复盘退出');
+  await until(() => document.querySelector('.ex-difference')?.textContent.includes('¥0.00'), 'executed counterfactual matches original');
+  click('.execution-case button', '记下我的判断');
+  await until(() => document.querySelector('.pages-notebook form'), 'case opens existing notebook');
+  const caseForm = document.querySelector('.pages-notebook form');
+  assert.match(caseForm.querySelector('input').value, /盛剑科技.*603324/);
+  assert.match(caseForm.querySelector('textarea').value, /28\.28/);
+  caseForm.dispatchEvent(new win.Event('submit', {bubbles:true,cancelable:true}));
+  await until(() => document.querySelector('.pages-notebook article')?.textContent.includes('28.28'), 'save linked judgment');
+  click('dialog button','关闭笔记');
+  await until(() => !document.querySelector('dialog[open]'), 'close case notebook');
+  click('.execution-case button','用虚构样例盲测');
+  await until(() => document.querySelector('.replay-dialog[open]'), 'handoff from historical case to blind replay');
+  assert.ok(win.location.hash.includes('/companies/1'));
+  click('.replay-top button','返回公司行情');
+  await until(() => document.querySelector('.app-shell'), 'resume product navigation');
+
+  const legacy = await JSDOM.fromFile('pages/public/cases/shengjian/index.html', {
+    url: 'https://example.test/fork-name/cases/shengjian/',
+  });
   try {
-    const sample = casePage.window.document;
-    assert.equal(sample.querySelector('#fill').textContent, '¥28.2741');
-    sample.querySelector('button[data-side="sell"]').click();
-    assert.equal(sample.querySelector('#fill').textContent, '¥34.4828');
-    assert.equal(sample.querySelector('#net').textContent, '+¥614.59');
+    const target = [...legacy.window.document.querySelectorAll('a')].find(a => a.hash === '#/companies/603324');
+    assert.equal(target?.pathname, '/fork-name/', 'legacy case links to existing app under a fork deployment base');
+    const refresh = legacy.window.document.querySelector('meta[http-equiv="refresh" i]');
+    assert.match(refresh?.content ?? '', /#\/companies\/603324/);
   } finally {
-    casePage.window.close();
+    legacy.window.close();
   }
+
   click('.sidebar button','公司');
   await until(()=>document.body.textContent.includes('云帆光联'),'company list');
   assert.ok(win.location.hash.includes('/companies'));
+  const filter = document.querySelector('input[aria-label="按名称、代码或行业筛选档案"]');
+  for (const value of ['盛剑', '603324']) {
+    enterValue(filter, value);
+    await until(() => caseEntry('.company-grid') && !document.querySelector('.company-grid')?.textContent.includes('云帆光联'),
+      'company directory filters to the case ' + value);
+  }
+  caseEntry('.company-grid').click();
+  await checkCaseIsOpen();
+  await route('/');
+  const globalSearch = document.querySelector('input[role="combobox"]');
+  enterValue(globalSearch, '603324');
+  await until(() => document.querySelector('[role="option"]')?.textContent.includes('盛剑科技'), 'global lookup by stock code');
+  globalSearch.dispatchEvent(new win.KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+  await checkCaseIsOpen();
   await route('/companies/1');
   await until(()=>document.body.textContent.includes('海屿储能'),'company detail');
   click('button','财务与行业');

@@ -38,8 +38,8 @@ export async function previewRequest<T>(path: string, options?: RequestInit): Pr
   if (value && typeof value === 'object' && 'preview_error' in value) throw new Error(`演示样本不足：${String(value.preview_error)}`);
   const result = structuredClone(value);
   if (url.pathname === '/api/v1/companies' && Array.isArray(result)) {
-    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
-    return result.filter((c: { name:string; symbol:string }) => `${c.name} ${c.symbol}`.toLowerCase().includes(q)) as T;
+    const q = (url.searchParams.get('query') ?? url.searchParams.get('q') ?? '').trim().toLowerCase();
+    return result.filter((c: { name:string; symbol:string; industry?:string }) => `${c.name} ${c.symbol} ${c.industry ?? ''}`.toLowerCase().includes(q)) as T;
   }
   return result as T;
 }

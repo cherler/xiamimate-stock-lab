@@ -4,3 +4,37 @@
 .pages-banner~.app-shell .sidebar,.pages-banner~.app-shell .topbar{top:var(--pages-banner-height,54px)}.pages-banner~.app-shell .sidebar{height:calc(100vh - var(--pages-banner-height,54px))}.pages-banner~.app-shell,.pages-banner~.app-shell .main-content{min-height:calc(100vh - var(--pages-banner-height,54px))}
 .pages-dialog{width:min(1050px,94vw);max-height:88vh;padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);overflow:auto;margin:auto;box-shadow:0 24px 80px #102c3e44}.pages-dialog::backdrop{background:#102b3d66}.pages-dialog header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px}.pages-dialog h2{margin:0 0 8px;font-size:24px}.pages-dialog h3{font-size:17px;margin:20px 0 12px}.pages-dialog p{line-height:1.8;max-width:78ch}.pages-dialog header p{margin:0;color:var(--muted);font-size:13px}.pages-dialog header button{flex-shrink:0}.pages-notebook{display:grid;grid-template-columns:1fr 1.15fr;gap:28px}.pages-notebook form{display:grid;align-content:start;gap:14px}.pages-notebook label{display:grid;gap:7px;font-size:13px}.pages-notebook input,.pages-notebook textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:5px;background:var(--surface-input,var(--paper));color:var(--text);font:inherit;padding:10px}.pages-notebook textarea{resize:vertical}.pages-notebook article{border:1px solid var(--line);padding:18px;border-radius:6px;margin-bottom:12px}.pages-notebook h4{margin:0;font-size:16px}.pages-notebook article p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:10px 0}.pages-notebook small{color:var(--ink-muted)}.pages-note-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0}.pages-note-actions>span{font-size:12px;color:var(--muted)}.pages-note-status{background:var(--surface-soft);padding:12px;font-size:13px;border:1px solid var(--line);border-radius:5px}.pages-upload{position:relative;overflow:hidden}.pages-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.pages-guide{max-width:760px}.pages-guide a{color:var(--blue)}.pages-banner button:focus-visible,.pages-banner a:focus-visible,.pages-upload:focus-within{outline:2px solid var(--blue);outline-offset:4px}
 @media(max-width:760px){.pages-banner{padding:10px 14px;gap:8px}.pages-banner>div{gap:6px}.pages-banner span{font-size:11px}.pages-banner nav{gap:16px}.pages-dialog{padding:19px}.pages-notebook{grid-template-columns:1fr}.pages-dialog header{gap:12px}.pages-dialog h2{font-size:20px}}
+
+.study-discovery, .study-directory-item, .study-back {
+  text-decoration: none;
+  color: inherit;
+}
+.study-discovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding: clamp(16px, 2vw, 28px);
+  margin-bottom: 16px;
+  color: #eef8f4;
+  background: #143d3b;
+  border-radius: 10px;
+}
+.study-discovery small, .study-discovery time { color: #b4d5cb; }
+.study-discovery h2 { margin: 4px 0; color: inherit; font-size: 23px; }
+.study-discovery h2 span { font-size: 13px; font-weight: 500; color: #c8ddd7; }
+.study-discovery p { margin: 0; font-size: 14px; }
+.study-discovery ol { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; }
+.study-discovery li { display: grid; gap: 4px; padding: 0 14px; border-left: 1px solid #50736d; }
+.study-discovery time { font-size: 12px; font-variant-numeric: tabular-nums; }
+.study-discovery strong { margin-left: auto; font-size: 14px; }
+.study-discovery:hover strong, .study-directory-item:hover h2, .study-back:hover { text-decoration: underline; }
+.study-directory-item { display: grid; gap: 6px; padding: 18px; }
+.study-directory-item h2, .study-directory-item p { margin: 0; }
+.study-back { display: inline-block; margin-bottom: 10px; color: var(--ink-muted); font-size: 14px; }
+.study-discovery:focus-visible, .study-directory-item:focus-visible, .study-back:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .study-discovery { gap: 13px; }
+  .study-discovery ol { flex: 1 1 auto; }
+  .study-discovery li { padding: 0 9px; }
+}

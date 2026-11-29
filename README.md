@@ -4,7 +4,7 @@
 
 面向 A 股个人投资者，将公司研究、财务估值、投资判断、持仓账本和复盘连接起来，持续核对：当初关注或买入它的理由，现在还成立吗？
 
-[在线体验](https://cherler.github.io/xiamimate-stock-lab/) · [盛剑科技买卖点](https://cherler.github.io/xiamimate-stock-lab/cases/shengjian/) · [视频演示](https://cherler.github.io/xiamimate-stock-lab/promo/) · [本机部署](docs/DEVELOPMENT.md) · [文档导航](docs/README.md)
+[在线体验](https://cherler.github.io/xiamimate-stock-lab/) · [在盛剑科技档案试调买价](https://cherler.github.io/xiamimate-stock-lab/#/companies/603324) · [视频演示](https://cherler.github.io/xiamimate-stock-lab/promo/) · [本机部署](docs/DEVELOPMENT.md) · [文档导航](docs/README.md)
 
 ## 41 秒看一遍：你为什么买这只股？
 
@@ -31,12 +31,12 @@
 
 | | GitHub Pages | 本机或服务器部署 |
 | --- | --- | --- |
-| 工作台 | 原站前端与导航，浏览虚构公司样例 | 完整前端与 FastAPI 研究服务 |
+| 工作台 | 原站首页、全站搜索和公司档案，含六家虚构公司和一份公开历史模拟 | 完整前端与 FastAPI 研究服务 |
 | 行情与财务 | 演示走势和虚构财务，不是实时行情 | 按配置连接外部数据源，保留来源与截止时间 |
 | 估值与笔记 | 三情景试算；个人笔记保存在浏览器，可导入导出 | 持久化研究库、判断、证据和持仓账本 |
 | AI、定时任务、飞书 | 不在 Pages 运行 | 需要单独配置服务与凭据 |
 
-公司档案和盲测使用虚构公司。盛剑科技案例展示两个历史模拟执行点，披露的是按 100 股复算的规则结果。个人笔记不会自动上传或跨设备同步，复核日期也不会触发后台通知。完整能力与配置见 [功能说明](docs/FEATURES.md) 和 [Pages 说明](docs/PAGES.md)。
+从首页进入盛剑科技，或搜 603324。先看它何时入选、买入前定下哪两道门槛，再把上限从 28.28 元调到 28.27 元。到期页把两种规则按 100 股扣费后的结果并排显示。可以把试调后的判断保存为笔记。另有 12 个虚构盲测，可在揭晓前自己做选择。个人笔记不会自动上传或跨设备同步，复核日期也不会触发后台通知。完整能力与配置见 [功能说明](docs/FEATURES.md) 和 [Pages 说明](docs/PAGES.md)。
 
 ## 先在本地体验 Pages
 

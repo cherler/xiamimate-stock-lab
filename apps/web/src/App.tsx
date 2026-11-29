@@ -1,3 +1,4 @@
+import { matchesStudy, PublishedStudyContext } from "./components/PublishedStudy";
 import { MarketReplayContext, MarketReplayEntry } from "./components/MarketReplayContext";
 import { responseCompany } from "./lib/response";
 import { apiUrl, ROUTE_BASE, STATIC_PREVIEW, appHref, appPathname } from "./config";
@@ -836,6 +837,7 @@ function PromisesDue({ rows, onOpenCompany }: {
 }
 
 function DashboardPage({ dashboard, onOpenCompany, onCreate, onStartJudgment, onRefreshMarket, refreshing, marketError, onNavigate }: { dashboard: DashboardSummary; onOpenCompany: (id: number) => void; onCreate: () => void; onStartJudgment: () => void; onRefreshMarket: () => void; refreshing: boolean; marketError: string; onNavigate: (page: DashNav) => void }) {
+  const publishedStudy = useContext(PublishedStudyContext);
   // 决策看板在这一层取一次，一页纸和下面的看板共用。
   // 各取一次的话，同一个数字有可能在同一屏上出现两个值——中间用户点了一下"检查反证"。
   const [board, setBoard] = useState<DecisionBoard | null>(null);
@@ -885,6 +887,7 @@ function DashboardPage({ dashboard, onOpenCompany, onCreate, onStartJudgment, on
     {marketError && <p className="form-error">{marketError}</p>}
     {boardError && <p className="form-error">{boardError}</p>}
 
+    {publishedStudy?.homeEntry}
     {/* 图表包是按需取的，取的过程里先占住位子，别让下面的内容跳上来 */}
     <Suspense fallback={<div className="empty-state page-loading">正在打开今日概览…</div>}>
     <MarketCockpit
@@ -1230,8 +1233,11 @@ function CompaniesPage({ showCreate, onOpenCompany, onCreated, onCloseCreate }: 
     finally { setBusy(0); }   // busy 是公司 id，空闲态是 0 不是 null
   }
 
+  const latestLoad = useRef(0);
   async function reload() {
+    const request = ++latestLoad.current;
     const [nextCompanies, nextGroups] = await Promise.all([getCompanies(filter), getWatchGroups()]);
+    if (request !== latestLoad.current) return;
     setCompanies(nextCompanies);
     setGroups(nextGroups);
   }
@@ -1239,7 +1245,7 @@ function CompaniesPage({ showCreate, onOpenCompany, onCreated, onCloseCreate }: 
     let current = true;
     setLoading(true);
     reload().then(() => current && setError("")).catch((caught) => current && setError(errorMessage(caught))).finally(() => current && setLoading(false));
-    return () => { current = false; };
+    return () => { current = false; latestLoad.current++; };
   }, [filter, showCreate]);
 
   async function moveGroup(company: CompanyRecord, group: string) {
@@ -1257,6 +1263,8 @@ function CompaniesPage({ showCreate, onOpenCompany, onCreated, onCloseCreate }: 
     companies.filter((company) => company.is_watched !== showArchived && (activeGroup === "全部" || company.watch_group === activeGroup)),
     sort,
   );
+  const publishedStudy = useContext(PublishedStudyContext);
+  const hasStudy = !showArchived && activeGroup === "全部" && matchesStudy(publishedStudy, filter);
   const archivedCount = companies.filter((company) => !company.is_watched).length;
 
   return <>
@@ -1286,6 +1294,7 @@ function CompaniesPage({ showCreate, onOpenCompany, onCreated, onCloseCreate }: 
       </div>
     </div>
     <section className="company-grid" aria-label="公司档案列表">
+      {hasStudy && publishedStudy?.archiveEntry}
       {loading && <div className="empty-state">正在打开本地研究库…</div>}
       {!loading && !error && visible.map((company) => <article className="company-card" key={company.id}>
         <button className="company-card-open" onClick={() => onOpenCompany(company.id)}>
@@ -1320,13 +1329,13 @@ function CompaniesPage({ showCreate, onOpenCompany, onCreated, onCloseCreate }: 
       {/* **筛没筛出来，跟一份档案都没有，是两回事。** 后者该请他看示例，
           前者只该告诉他这次没匹配上——把"还没有档案"摆给一个有 40 份档案的人看，
           他会以为数据丢了。 */}
-      {!loading && !error && visible.length === 0 && filter.trim()
+      {!loading && !error && !hasStudy && visible.length === 0 && filter.trim()
         ? <div className="empty-state">
             <p>「{filter.trim()}」在{showArchived ? "已移出的" : ""}档案里没有匹配。</p>
             <p>顶栏那个搜索框能搜全市场，还没建档的公司也找得到。</p>
           </div>
         : null}
-      {!loading && !error && visible.length === 0 && !filter.trim() && (showArchived
+      {!loading && !error && !hasStudy && visible.length === 0 && !filter.trim() && (showArchived
         ? <div className="empty-state">没有已移出的档案。</div>
         : <div className="empty-state">
             {/* **空态是这个产品最该解释自己的地方，也是唯一该解释的地方。**
@@ -7303,6 +7312,7 @@ function GlobalSearch({ onOpenCompany, onCreated }: {
   const box = useRef<HTMLDivElement>(null);
 
   const needle = text.trim();
+  const study = useContext(PublishedStudyContext);
 
   // 打一个字查一次库没必要，但**等太久会让人以为坏了**。180ms 是"手指还没离开键盘"。
   useEffect(() => {
@@ -7328,6 +7338,9 @@ function GlobalSearch({ onOpenCompany, onCreated }: {
 
   // 档案里的排在前面。**同一家公司不出现两次**：底座那条把它去掉，
   // 由档案那条代表——档案那条能直接打开，信息更全。
+  const published = needle && study && matchesStudy(study, needle)
+    ? [{ key: "published-" + study.symbol, company_id: study.companyId, symbol: study.symbol, name: study.name, note: "主动投资 · 历史策略回放" }]
+    : [];
   const mine = archive.slice(0, 6);
   const mineSymbols = new Set(mine.map((company) => company.symbol));
   const market = rows.filter((row) => !mineSymbols.has(row.symbol)).slice(0, 8);
@@ -7336,6 +7349,7 @@ function GlobalSearch({ onOpenCompany, onCreated }: {
       key: `c${company.id}`, company_id: company.id, symbol: company.symbol, name: company.name,
       note: [company.watch_group, company.industry].filter(Boolean).join(" · "),
     })),
+    ...published,
     ...market.map((row) => ({
       key: `u${row.symbol}`, company_id: row.company_id, symbol: row.symbol, name: row.name,
       note: [row.industry, capText(row.total_market_cap)].filter(Boolean).join(" · "),
@@ -7396,7 +7410,7 @@ function GlobalSearch({ onOpenCompany, onCreated }: {
       </div>}
       {mine.length > 0 && <p className="search-results-head">我的档案</p>}
       {items.map((item, index) => {
-        if (index === mine.length && market.length > 0) {
+        if (index === mine.length + published.length && market.length > 0) {
           return <Fragment key={`${item.key}-head`}>
             <p className="search-results-head">全市场 · 还没建档</p>
             <SearchRow item={item} active={index === cursor} busy={creating === item.symbol} onPick={() => void choose(item)} />
@@ -7427,6 +7441,7 @@ applyPrefs(readPrefs());
 
 export default function App() {
   const initialRoute = routeFromPathname();
+  const publishedStudy = useContext(PublishedStudyContext);
   const [marketError, setMarketError] = useState("");
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantRevision, setAssistantRevision] = useState(0);
@@ -7483,6 +7498,7 @@ export default function App() {
     window.history.pushState({}, "", appHref(`/companies/${companyId}${suffix}`));
     setSelectedCompanyId(companyId); setShowCreate(false); setPage("company"); setSidebarOpen(false);
   }
+  const readingStudy = page === "company" && publishedStudy?.companyId === selectedCompanyId;
   function openCreate() { window.history.pushState({}, "", appHref("/companies")); setPage("companies"); setSelectedCompanyId(null); setShowCreate(true); setSidebarOpen(false); }
   function writeJudgment(symbol?: string) {
     if (STATIC_PREVIEW) { window.dispatchEvent(new CustomEvent("xiami-preview-note", { detail: { symbol } })); return; }
@@ -7528,7 +7544,7 @@ export default function App() {
   return <><PlatformHeader /><div className={`app-shell${sidebarCollapsed ? " app-shell--collapsed" : ""}`}><Sidebar open={sidebarOpen} page={page} reviewCount={dashboard.counter_hits} dataSource={dataSource} onClose={() => { setSidebarOpen(false); setSidebarCollapsed(true); }} onNavigate={navigate} /><main className="main-content"><header className="topbar"><button className="icon-button menu-button" aria-label="打开导航" onClick={() => { setSidebarOpen(true); setSidebarCollapsed(false); }}><Menu size={20} /></button><GlobalSearch onOpenCompany={openCompany} onCreated={(company) => { void refreshDashboard(); openCompany(company.id); }} /><div className="topbar-actions"><button type="button" className="secondary-action sa-entry" onClick={() => setAssistantOpen(true)}><MessageCircle size={17}/>问助手</button>
         {/* **常驻。** 这个按钮要对付的不是"字段多"，是"路太长"——
             一闪而过的念头撑不到"先建档、等同步、走到某个页签"那么远。 */}
-        <button className="page-action topbar-write" onClick={() => writeJudgment()}>
+        <button className="page-action topbar-write" onClick={() => writeJudgment(readingStudy ? publishedStudy?.name : undefined)}>
           写下一个判断
         </button>
       </div></header><div className="page-frame"><SectionTabs page={page} onNavigate={navigate} />{/* **绕不开的那条提醒。** 反证命中是"你自己写下的那件事真的发生了"，在确认之前它跟着你换页——见 CounterHitBanner 的说明。 */}{/* **首页原来不出这条**，理由是"那一屏的 Headline 已经把同一条命中放大到整屏了"。
@@ -7539,7 +7555,7 @@ export default function App() {
             远好过"最要紧的提醒在首页看不见"。
             （原注：Headline 当初就是把这条横幅和反方入口合并成一块放到第一屏的，
           再挂一条细横幅是同一件事说两遍。其余页面照旧跟着换页。 */}
-        {<Suspense fallback={null}><CounterHitBanner onOpenCompany={openCompany} /></Suspense>}{page === "dashboard" && <DashboardPage dashboard={dashboard} onOpenCompany={openCompany} onCreate={openCreate} onStartJudgment={startFirstJudgment} onRefreshMarket={() => void syncMarket()} refreshing={marketRefreshing} marketError={marketError} onNavigate={navigate} />}{page === "review" && <ReviewPage dashboard={dashboard} onOpenCompany={openCompany} onChanged={refreshDashboard} />}{page === "companies" && <CompaniesPage showCreate={showCreate} onOpenCompany={openCompany} onCloseCreate={() => setShowCreate((value) => !value)} onCreated={(company) => { void refreshDashboard(); openCompany(company.id); }} />}{page === "company" && selectedCompanyId !== null && <CompanyDetailPage assistantRevision={assistantRevision} companyId={selectedCompanyId} onBack={() => navigate("companies")} onArchiveChanged={refreshDashboard} />}{page === "portfolio" && <PortfolioPage onOpenCompany={openCompany} onLedgerChanged={refreshDashboard} />}{page === "reviews" && <ReviewsPage onOpenCompany={openCompany} onChanged={refreshDashboard} />}{page === "industries" && <IndustriesPage onOpenCompany={openCompany} />}{page === "screener" && <ScreenerPage onWrite={writeJudgment} />}{page === "heatmap" && <HeatmapPage onOpenCompany={openCompany} />}{page === "methods" && <MethodsPage onOpenCompany={openCompany} />}{page === "docs" && <section className="panel"><div className="panel-heading"><div><span className="eyebrow">读文档</span><PanelTitle hint="每个结论都带页码，能翻回原文核。">年报、公告、研报，读进来问它</PanelTitle></div></div><Suspense fallback={<div className="empty-state">正在加载…</div>}><Documents /></Suspense></section>}
+        {!readingStudy && <Suspense fallback={null}><CounterHitBanner onOpenCompany={openCompany} /></Suspense>}{page === "dashboard" && <DashboardPage dashboard={dashboard} onOpenCompany={openCompany} onCreate={openCreate} onStartJudgment={startFirstJudgment} onRefreshMarket={() => void syncMarket()} refreshing={marketRefreshing} marketError={marketError} onNavigate={navigate} />}{page === "review" && <ReviewPage dashboard={dashboard} onOpenCompany={openCompany} onChanged={refreshDashboard} />}{page === "companies" && <CompaniesPage showCreate={showCreate} onOpenCompany={openCompany} onCloseCreate={() => setShowCreate((value) => !value)} onCreated={(company) => { void refreshDashboard(); openCompany(company.id); }} />}{readingStudy && publishedStudy?.workspace}{page === "company" && !readingStudy && selectedCompanyId !== null && <CompanyDetailPage assistantRevision={assistantRevision} companyId={selectedCompanyId} onBack={() => navigate("companies")} onArchiveChanged={refreshDashboard} />}{page === "portfolio" && <PortfolioPage onOpenCompany={openCompany} onLedgerChanged={refreshDashboard} />}{page === "reviews" && <ReviewsPage onOpenCompany={openCompany} onChanged={refreshDashboard} />}{page === "industries" && <IndustriesPage onOpenCompany={openCompany} />}{page === "screener" && <ScreenerPage onWrite={writeJudgment} />}{page === "heatmap" && <HeatmapPage onOpenCompany={openCompany} />}{page === "methods" && <MethodsPage onOpenCompany={openCompany} />}{page === "docs" && <section className="panel"><div className="panel-heading"><div><span className="eyebrow">读文档</span><PanelTitle hint="每个结论都带页码，能翻回原文核。">年报、公告、研报，读进来问它</PanelTitle></div></div><Suspense fallback={<div className="empty-state">正在加载…</div>}><Documents /></Suspense></section>}
       {page === "loop" && <Suspense fallback={<div className="empty-state page-loading">正在打开我的跟踪…</div>}><DecisionLoop key={assistantRevision} onOpenCompany={openCompany} onOpenPortfolio={() => navigate("portfolio")} renderReview={id => <ReviewsPage onlyCompanyId={id} onOpenCompany={openCompany} onChanged={refreshDashboard} />} /></Suspense>}
       {page === "swing" && <Suspense fallback={<div className="empty-state page-loading">正在打开做 T 回测…</div>}><SwingLab onOpenCompany={openCompany} /></Suspense>}
       {page === "rally" && <Suspense fallback={<div className="empty-state page-loading">正在打开涨跌归因…</div>}><RallyType onOpenCompany={openCompany} /></Suspense>}

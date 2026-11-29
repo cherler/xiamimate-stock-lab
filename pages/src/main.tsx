@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState, t
 import { createRoot } from "react-dom/client";
 import { appHref, appPathname } from "../../apps/web/src/config";
 import { MarketReplayContext } from "../../apps/web/src/components/MarketReplayContext";
+import { PublishedStudyContext } from "../../apps/web/src/components/PublishedStudy";
 import openings from "./replay-openings.json" with { type: "json" };
 import App from "../../apps/web/src/App";
 import { ErrorBoundary } from "../../apps/web/src/ErrorBoundary";
@@ -12,14 +13,14 @@ import "./decision-replay.css";
 
 const REPO = 'https://github.com/cherler/xiamimate-stock-lab';
 
-function Notebook({ symbol, close }: { symbol: string; close: () => void }) {
+function Notebook({ symbol, draft = '', close }: { symbol: string; draft?: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [initial] = useState(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); return { notes: raw ? parseNotebook(raw) : [], error: '' }; }
     catch { return { notes: [] as Note[], error: '无法读取原笔记。原数据没有被覆盖，请检查浏览器存储或使用导出备份。' }; }
   });
   const [notes, setNotes] = useState(initial.notes), [notice, setNotice] = useState(initial.error);
-  const [company, setCompany] = useState(symbol), [thesis, setThesis] = useState(''), [counter, setCounter] = useState(''), [reviewDate, setReviewDate] = useState('');
+  const [company, setCompany] = useState(symbol), [thesis, setThesis] = useState(draft), [counter, setCounter] = useState(''), [reviewDate, setReviewDate] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
   function save(next: Note[]) {
@@ -57,17 +58,41 @@ function Notebook({ symbol, close }: { symbol: string; close: () => void }) {
       <label>什么会改变判断<textarea rows={3} maxLength={6000} value={counter} onChange={e => setCounter(e.target.value)}/></label>
       <label>下次复核日期<input type="date" value={reviewDate} onChange={e => setReviewDate(e.target.value)}/></label>
       <button className="page-action" disabled={Boolean(initial.error)} type="submit">保存到本浏览器</button>{editing && <button className="secondary-action" type="button" onClick={clear}>取消修改</button>}
-    </form><section aria-label="已保存笔记"><h3>已记录 {notes.length} 条</h3>{notes.length === 0 && <p>写清关注理由和反证条件，给下次判断留个参照。</p>}{notes.map(n => <article key={n.id}><h4>{n.company}</h4><p>{n.thesis}</p>{n.invalidation && <p><strong>反证条件：</strong>{n.invalidation}</p>}<small>{n.reviewDate ? `复核日期：${n.reviewDate}` : '未设置复核日期'}</small><div><button className="text-button" onClick={() => {setEditing(n.id);setCompany(n.company);setThesis(n.thesis);setCounter(n.invalidation);setReviewDate(n.reviewDate);}}>修改</button><button className="text-button" onClick={() => {if(window.confirm('删除这条笔记？') && save(notes.filter(v => v.id !== n.id))) {if(editing === n.id) clear();setNotice('已删除。');}}}>删除</button></div></article>)}</section></div>
+    </form><section aria-label="已保存笔记"><h3>已记录 {notes.length} 条</h3>{notes.length === 0 && <p>写清关注理由和反证条件，给下次判断留个参照。</p>}{notes.map(n => <article key={n.id}><h4>{["盛剑科技", "盛剑科技 · 603324", "603324"].includes(n.company) ? <a href={studyPath} onClick={close}>{n.company} ↗</a> : n.company}</h4><p>{n.thesis}</p>{n.invalidation && <p><strong>反证条件：</strong>{n.invalidation}</p>}<small>{n.reviewDate ? `复核日期：${n.reviewDate}` : '未设置复核日期'}</small><div><button className="text-button" onClick={() => {setEditing(n.id);setCompany(n.company);setThesis(n.thesis);setCounter(n.invalidation);setReviewDate(n.reviewDate);}}>修改</button><button className="text-button" onClick={() => {if(window.confirm('删除这条笔记？') && save(notes.filter(v => v.id !== n.id))) {if(editing === n.id) clear();setNotice('已删除。');}}}>删除</button></div></article>)}</section></div>
   </dialog>;
 }
 
 function Guide({ close }: { close: () => void }) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(() => {ref.current?.showModal();},[]);
-  return <dialog className="pages-dialog pages-guide" ref={ref} onCancel={close}><header><h2>同一个虾米看股，两种运行方式</h2><button className="secondary-action" onClick={close}>关闭说明</button></header><h3>Pages：原站界面，虚构样例</h3><p>复用原站页面、导航、图表与估值组件。可以浏览公司档案、财务、产业链、持仓账本和应对报告，修改估值假设试算，并把个人想法保存在浏览器笔记。公司档案和盲测使用虚构样例。盛剑科技的独立案例展示历史模拟的两个执行时点，费用和盈亏统一按 100 股重算。</p><h3>完整服务：接入自己的数据与助手</h3><p>行情同步、AI 研究、文件解析、飞书、自动提醒和数据库保存需要后台。Pages 不请求作者的接口，也不会把示例按钮的点击假装成已执行。</p><p><a href="https://xiamimate.com/stocks/">打开完整在线服务</a>（个人维护，可能随时关闭、链接失效）</p><h3>下载完整源码，在本机运行</h3><p>前端、API、CLI、MCP 与飞书助手都在同一仓库。</p><p><a href={REPO}>完整源码</a> · <a href={`${REPO}/blob/main/README.md`}>安装说明</a> · <a href={`${REPO}/blob/main/apps/assistant/README.md`}>飞书接入</a> · <a href={`${REPO}/blob/main/docs/PAGES.md`}>Pages 部署</a></p></dialog>;
+  return <dialog className="pages-dialog pages-guide" ref={ref} onCancel={close}><header><h2>同一个虾米看股，两种运行方式</h2><button className="secondary-action" onClick={close}>关闭说明</button></header><h3>Pages：在公司档案里复盘</h3><p>复用原站页面、导航、图表与估值组件。可以浏览公司档案、财务、产业链、持仓账本和应对报告，修改估值假设试算，并把个人想法保存在浏览器笔记。六家虚构公司的行情可用于盲测。搜索盛剑科技或 603324，可回看公开历史模拟的发现、报价与退出，试调买价上限并按 100 股复算。</p><h3>完整服务：接入自己的数据与助手</h3><p>行情同步、AI 研究、文件解析、飞书、自动提醒和数据库保存需要后台。Pages 不请求作者的接口，也不会把示例按钮的点击假装成已执行。</p><p><a href="https://xiamimate.com/stocks/">打开完整在线服务</a>（个人维护，可能随时关闭、链接失效）</p><h3>下载完整源码，在本机运行</h3><p>前端、API、CLI、MCP 与飞书助手都在同一仓库。</p><p><a href={REPO}>完整源码</a> · <a href={`${REPO}/blob/main/README.md`}>安装说明</a> · <a href={`${REPO}/blob/main/apps/assistant/README.md`}>飞书接入</a> · <a href={`${REPO}/blob/main/docs/PAGES.md`}>Pages 部署</a></p></dialog>;
 }
 
 const DecisionReplay = lazy(async () => ({ default: (await import("./DecisionReplay")).DecisionReplay }));
+const PublicExecutionCase = lazy(async () => ({ default: (await import("./PublicExecutionCase")).PublicExecutionCase }));
+const studyPath = appHref('/companies/603324');
+
+function StudyDiscovery() {
+  return <a className="study-discovery" href={studyPath}>
+    <div><small>主动投资 · 历史策略回放</small><h2>盛剑科技 <span>603324</span></h2>
+      <p>开盘时，把买价上限从 28.28 元调低一分钱，会发生什么？</p></div>
+    <ol aria-label="本次策略的三个时点">
+      <li><time>11/24 收盘后</time><b>反弹候选</b></li>
+      <li><time>11/25 开盘</time><b>核验买价</b></li>
+      <li><time>11/27 开盘</time><b>到期退出</b></li>
+    </ol>
+    <strong>打开回放 <span aria-hidden="true">›</span></strong>
+  </a>;
+}
+
+function StudyDirectoryItem() {
+  return <a href={studyPath} className="company-card study-directory-item">
+    <div className="company-card-top"><span>历史模拟档案</span><span aria-hidden="true">›</span></div>
+    <h2>盛剑科技</h2><p>603324 · 开盘规则复盘</p>
+    <div className="company-card-body">从前晚的反弹候选，追到买入核价和按期卖出。</div>
+    <div className="company-card-foot">2026.11.24–11.27</div>
+  </a>;
+}
 const publicCases = openings.cases.map(({symbol,companyId,decisionDate})=>({id:symbol+'-'+decisionDate,companyId,decisionDate}));
 
 function replayAtLocation() {
@@ -104,7 +129,7 @@ function PagesApp() {
     window.history.replaceState({focusReplayEntry:replay.decisionDate},'',appHref(`/companies/${replay.companyId}?tab=market`));
     setReplay(null);
   }
-  const [notes, setNotes] = useState<{symbol:string} | null>(null), [guide, setGuide] = useState(false);
+  const [notes, setNotes] = useState<{symbol:string; draft?:string} | null>(null), [guide, setGuide] = useState(false);
   const banner = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const listener=(event:Event) => setNotes({symbol:(event as CustomEvent<{symbol?:string}>).detail?.symbol ?? ''});
@@ -122,7 +147,6 @@ function PagesApp() {
           if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
           event.preventDefault();openReplay(lead.id);
         }}>挑战 Agent ↗</a>}
-        <a href="cases/shengjian/">盛剑科技 · 历史模拟</a>
         <button onClick={()=>setNotes({symbol:''})}>我的笔记</button>
         <button onClick={()=>setGuide(true)}>使用说明</button>
         <a href={REPO}>源码</a><a href="https://xiamimate.com/stocks/">完整在线服务 ↗</a>
@@ -132,8 +156,17 @@ function PagesApp() {
       ? <Suspense fallback={<p role="status">正在载入决策日的走势…</p>}>
           <DecisionReplay key={replay.id} id={replay.id} close={closeReplay} next={id=>openReplay(id,true)}/>
         </Suspense>
-      : <MarketReplayContext.Provider value={prompts}><App/></MarketReplayContext.Provider>}
-    {notes && <Notebook symbol={notes.symbol} close={()=>setNotes(null)}/>}
+      : <PublishedStudyContext.Provider value={{
+          companyId:603324, name:"盛剑科技", symbol:"603324",
+          homeEntry:<StudyDiscovery/>, archiveEntry:<StudyDirectoryItem/>,
+          workspace:<>
+            <a className="study-back" href={appHref('/companies')}>‹ 公司档案</a>
+            <Suspense fallback={<p role="status">正在读取盛剑科技的历史策略…</p>}>
+              <PublicExecutionCase onWriteNote={draft=>setNotes({symbol:'盛剑科技 · 603324',draft})} onBlindReplay={()=>openReplay(lead.id)}/>
+            </Suspense>
+          </>
+        }}><MarketReplayContext.Provider value={prompts}><App/></MarketReplayContext.Provider></PublishedStudyContext.Provider>}
+    {notes && <Notebook symbol={notes.symbol} draft={notes.draft} close={()=>setNotes(null)}/>}
     {guide && <Guide close={()=>setGuide(false)}/>}
   </>;
 }
