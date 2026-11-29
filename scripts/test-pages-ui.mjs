@@ -47,6 +47,7 @@ async function checkCaseIsOpen() {
   await until(() => win.location.hash === '#/companies/603324' &&
     document.querySelector('.app-shell main article[aria-label="盛剑科技历史模拟工作台"]'), 'native Shengjian company workspace');
   assert.ok(document.querySelector('.app-shell .sidebar'));
+  assert.match(document.querySelector('.page-footer').textContent, /公开策略回放.*历史模拟/);
 }
 try {
   await until(()=>document.querySelector('.market-cockpit') || document.body.textContent.includes('海屿储能'),'dashboard');

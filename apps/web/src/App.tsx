@@ -588,7 +588,7 @@ function Sidebar({
         <div className="sidebar-foot">
           {/* 数据源状态从顶部工具条挪到这里：它是常驻状态而不是操作，
               放在顶部会和平台页眉挤在一起，也和右上角的账号区争注意力。 */}
-          <span className={`sidebar-source sidebar-source--${dataSource}`}><i />{STATIC_PREVIEW ? "虚构样例 · 非实时行情" : dataSource === "api" ? "StockSDK 已同步" : dataSource === "loading" ? "正在连接" : "API 未连接"}</span>
+          <span className={`sidebar-source sidebar-source--${dataSource}`}><i />{STATIC_PREVIEW ? "公开样例 · 非实时行情" : dataSource === "api" ? "StockSDK 已同步" : dataSource === "loading" ? "正在连接" : "API 未连接"}</span>
           <div className="sidebar-note"><ShieldCheck size={15} /><strong>只辅助研究，不替你决策</strong></div>
         </div>
       </aside>
@@ -7563,7 +7563,7 @@ export default function App() {
       {page === "chain" && <Suspense fallback={<div className="empty-state page-loading">正在打开产业链底图…</div>}><IndustryChainPage onOpenCompany={openCompany} /></Suspense>}
       {page === "reports" && <ReportsPage onOpenCompany={openCompany} />}
       {page === "prefs" && <PreferencesPage />}
-      {page === "tasks" && <TasksPage onOpenCompany={openCompany} />}{page === "data" && <DataStatusPage />}{page === "backups" && <BackupPage />}<footer className="page-footer"><span>虾米看股 · 本地研究档案</span><span>{asOf} · 不构成投资建议</span></footer></div></main></div>{writing?.open && <div className="qt-scrim" role="dialog" aria-modal="true" aria-label="写下一个判断"
+      {page === "tasks" && <TasksPage onOpenCompany={openCompany} />}{page === "data" && <DataStatusPage />}{page === "backups" && <BackupPage />}<footer className="page-footer"><span>虾米看股 · {readingStudy ? "公开策略回放" : "本地研究档案"}</span><span>{readingStudy ? "历史模拟" : asOf} · 不构成投资建议</span></footer></div></main></div>{writing?.open && <div className="qt-scrim" role="dialog" aria-modal="true" aria-label="写下一个判断"
        onClick={(event) => { if (event.target === event.currentTarget) setWriting(null); }}>
       <Suspense fallback={<div className="qt"><p>正在加载…</p></div>}>
         <QuickThesis symbol={writing.symbol} onClose={() => setWriting(null)}
