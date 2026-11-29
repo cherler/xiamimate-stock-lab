@@ -37,6 +37,18 @@ try {
   await until(()=>document.querySelector('.market-cockpit') || document.body.textContent.includes('海屿储能'),'dashboard');
   assert.equal(document.querySelectorAll('.sidebar .nav-section').length,5);
   assert.ok(document.querySelector('.pages-banner'));
+  const caseLink = document.querySelector('.pages-banner a[href="cases/shengjian/"]');
+  assert.equal(caseLink?.pathname, '/xiamimate-stock-lab/cases/shengjian/');
+  const casePage = await JSDOM.fromFile('pages/public/cases/shengjian/index.html', {runScripts:'dangerously'});
+  try {
+    const sample = casePage.window.document;
+    assert.equal(sample.querySelector('#fill').textContent, '¥28.2741');
+    sample.querySelector('button[data-side="sell"]').click();
+    assert.equal(sample.querySelector('#fill').textContent, '¥34.4828');
+    assert.equal(sample.querySelector('#net').textContent, '+¥614.59');
+  } finally {
+    casePage.window.close();
+  }
   click('.sidebar button','公司');
   await until(()=>document.body.textContent.includes('云帆光联'),'company list');
   assert.ok(win.location.hash.includes('/companies'));

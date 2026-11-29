@@ -38,6 +38,10 @@ npm run preview:pages
 
 `scripts/build-pages-fixtures.py` 使用临时 SQLite 和硬编码虚构公司生成响应，禁止网络、屏蔽 `.env`，不启动应用后台任务。运行 `.venv/bin/python scripts/build-pages-fixtures.py` 可重新生成 `pages/src/fixtures.json`。数据从项目实际 API 生成，避免手工造返回格式。更新后运行 `npm run test:pages`；该检查包含原站页面的 DOM 集成测试、笔记持久化及禁止外部 API 调用的断言，不替代真实浏览器视觉验收。
 
+## 盛剑科技的公开历史模拟
+
+从首页点「盛剑科技 · 历史模拟」，或[直接查看买卖点](https://cherler.github.io/xiamimate-stock-lab/cases/shengjian/)。点选 11 月 25 日买点或 11 月 27 日卖点，可回看当时触发的规则。这里只展示两次历史模拟的公开价格，并按 100 股复算费用和往返盈亏。个人账本和完整行情保留在本机。
+
 ## 离线复算公开盲测
 
 Node.js 22.13+ 可直接用仓内的虚构行情重算 12 个案例。下面两条命令都只读取本地文件，使用 Node 内置模块，无需安装依赖或配置模型。

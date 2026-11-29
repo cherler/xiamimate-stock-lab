@@ -4,7 +4,7 @@
 
 面向 A 股个人投资者，将公司研究、财务估值、投资判断、持仓账本和复盘连接起来，持续核对：当初关注或买入它的理由，现在还成立吗？
 
-[在线体验](https://cherler.github.io/xiamimate-stock-lab/) · [视频演示](https://cherler.github.io/xiamimate-stock-lab/promo/) · [本机部署](docs/DEVELOPMENT.md) · [文档导航](docs/README.md)
+[在线体验](https://cherler.github.io/xiamimate-stock-lab/) · [盛剑科技买卖点](https://cherler.github.io/xiamimate-stock-lab/cases/shengjian/) · [视频演示](https://cherler.github.io/xiamimate-stock-lab/promo/) · [本机部署](docs/DEVELOPMENT.md) · [文档导航](docs/README.md)
 
 ## 41 秒看一遍：你为什么买这只股？
 
@@ -12,7 +12,7 @@
 
 [▶ 播放宣传视频](https://cherler.github.io/xiamimate-stock-lab/promo/) · 41 秒 · 1080p · 点击封面播放
 
-视频展示录制时的完整服务。Pages 使用明确标注的虚构样例，功能与数据范围见下表；视频不构成投资建议。
+视频展示录制时的完整服务。Pages 提供虚构盲测和单独标注的盛剑科技历史模拟，功能与数据范围见下表；视频不构成投资建议。
 
 ## 围绕一次完整判断
 
@@ -36,7 +36,7 @@
 | 估值与笔记 | 三情景试算；个人笔记保存在浏览器，可导入导出 | 持久化研究库、判断、证据和持仓账本 |
 | AI、定时任务、飞书 | 不在 Pages 运行 | 需要单独配置服务与凭据 |
 
-Pages 的演示记录不对应真实证券或作者持仓。个人笔记不会自动上传或跨设备同步，复核日期也不会触发后台通知。完整能力与配置见 [功能说明](docs/FEATURES.md) 和 [Pages 说明](docs/PAGES.md)。
+公司档案和盲测使用虚构公司。盛剑科技案例展示两个历史模拟执行点，披露的是按 100 股复算的规则结果。个人笔记不会自动上传或跨设备同步，复核日期也不会触发后台通知。完整能力与配置见 [功能说明](docs/FEATURES.md) 和 [Pages 说明](docs/PAGES.md)。
 
 ## 先在本地体验 Pages
 

@@ -64,7 +64,7 @@ function Notebook({ symbol, close }: { symbol: string; close: () => void }) {
 function Guide({ close }: { close: () => void }) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(() => {ref.current?.showModal();},[]);
-  return <dialog className="pages-dialog pages-guide" ref={ref} onCancel={close}><header><h2>同一个虾米看股，两种运行方式</h2><button className="secondary-action" onClick={close}>关闭说明</button></header><h3>Pages：原站界面，虚构样例</h3><p>复用原站页面、导航、图表与估值组件。可以浏览公司档案、财务、产业链、持仓账本和应对报告，修改估值假设试算，并把个人想法保存在浏览器笔记。页面中的公司、行情、持仓、研究结论全部是虚构演示，不能当作真实投资分析。</p><h3>完整服务：接入自己的数据与助手</h3><p>行情同步、AI 研究、文件解析、飞书、自动提醒和数据库保存需要后台。Pages 不请求作者的接口，也不会把示例按钮的点击假装成已执行。</p><p><a href="https://xiamimate.com/stocks/">打开完整在线服务</a>（个人维护，可能随时关闭、链接失效）</p><h3>下载完整源码，在本机运行</h3><p>前端、API、CLI、MCP 与飞书助手都在同一仓库。</p><p><a href={REPO}>完整源码</a> · <a href={`${REPO}/blob/main/README.md`}>安装说明</a> · <a href={`${REPO}/blob/main/apps/assistant/README.md`}>飞书接入</a> · <a href={`${REPO}/blob/main/docs/PAGES.md`}>Pages 部署</a></p></dialog>;
+  return <dialog className="pages-dialog pages-guide" ref={ref} onCancel={close}><header><h2>同一个虾米看股，两种运行方式</h2><button className="secondary-action" onClick={close}>关闭说明</button></header><h3>Pages：原站界面，虚构样例</h3><p>复用原站页面、导航、图表与估值组件。可以浏览公司档案、财务、产业链、持仓账本和应对报告，修改估值假设试算，并把个人想法保存在浏览器笔记。公司档案和盲测使用虚构样例。盛剑科技的独立案例展示历史模拟的两个执行时点，费用和盈亏统一按 100 股重算。</p><h3>完整服务：接入自己的数据与助手</h3><p>行情同步、AI 研究、文件解析、飞书、自动提醒和数据库保存需要后台。Pages 不请求作者的接口，也不会把示例按钮的点击假装成已执行。</p><p><a href="https://xiamimate.com/stocks/">打开完整在线服务</a>（个人维护，可能随时关闭、链接失效）</p><h3>下载完整源码，在本机运行</h3><p>前端、API、CLI、MCP 与飞书助手都在同一仓库。</p><p><a href={REPO}>完整源码</a> · <a href={`${REPO}/blob/main/README.md`}>安装说明</a> · <a href={`${REPO}/blob/main/apps/assistant/README.md`}>飞书接入</a> · <a href={`${REPO}/blob/main/docs/PAGES.md`}>Pages 部署</a></p></dialog>;
 }
 
 const DecisionReplay = lazy(async () => ({ default: (await import("./DecisionReplay")).DecisionReplay }));
@@ -116,12 +116,13 @@ function PagesApp() {
   const lead = publicCases[0];
   return <>
     <div ref={banner} className="pages-banner">
-      <div><strong>虾米看股 · Pages</strong><span>原站界面 / 虚构样例 / 非实时行情</span></div>
+      <div><strong>虾米看股 · Pages</strong><span>模拟研究 / 非实时行情</span></div>
       <nav aria-label="Pages 工具">
         {lead && <a href={replayUrl(lead)} onClick={event=>{
           if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
           event.preventDefault();openReplay(lead.id);
         }}>挑战 Agent ↗</a>}
+        <a href="cases/shengjian/">盛剑科技 · 历史模拟</a>
         <button onClick={()=>setNotes({symbol:''})}>我的笔记</button>
         <button onClick={()=>setGuide(true)}>使用说明</button>
         <a href={REPO}>源码</a><a href="https://xiamimate.com/stocks/">完整在线服务 ↗</a>
