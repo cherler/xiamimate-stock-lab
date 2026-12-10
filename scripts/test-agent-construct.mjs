@@ -404,7 +404,8 @@ try{
   await until(()=>document.querySelector('.astro-object')?.dataset.renderer==='test','stage mounted');
   assert.equal(document.querySelector('.astro-engineering h3').textContent,'上下文组装');
   assert.equal(document.querySelector('input[type=range]').value,'57');
-  assert.equal(document.querySelector('.exhibit-brand').href,'https://example.test/renamed-repo/');
+  assert.equal(document.querySelector('.exhibit-brand').href,'https://xiamimate.com/');
+  assert.equal(document.querySelector('.exhibit-stock-link').href,'https://example.test/renamed-repo/');
   click('.astro-related','跨案例检索↗');
   await until(()=>document.querySelector('.astro-engineering h3')?.textContent==='跨案例检索','cross-organ connection');
   assert.equal(document.querySelector('.astro-index button[aria-pressed=true]').textContent,'记忆环层');
