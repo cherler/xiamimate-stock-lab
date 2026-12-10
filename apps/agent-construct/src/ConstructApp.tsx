@@ -494,12 +494,13 @@ export function ConstructApp({
 
   return <main className={'astro exhibit'+(xray?' is-xray':'')}>
     <header className="astro-head">
-      <a className="exhibit-brand" href={home} aria-label="返回虾米看股"><Icon name="decide"/><span>虾米看股</span></a>
+      <a className="exhibit-brand" href={inDshModal?home:'https://xiamimate.com/'} aria-label={inDshModal?'返回虾米看股':'返回虾米伙伴首页'}><Icon name="decide"/><span>{inDshModal?'虾米看股':'虾米伙伴'}</span></a>
       <div className="exhibit-heading">
         <h1>投资星仪 <em>主动投资多智能体母机</em></h1>
         <p>不等提问自主运转 · 3 个自主 LLM Agent 工位 × 1 座量化分歧沙箱 × 2 道确定性规则与硬风控闸</p>
       </div>
       <nav className="exhibit-actions" aria-label="展厅工具">
+        {!inDshModal&&<a className="exhibit-stock-link" href={home}>虾米看股 ↗</a>}
         {!inDshModal&&<button className="exhibit-demo-start" disabled={!ready} onClick={()=>startFlow('full-loop')}>▶ 看 Agent 协作</button>}
         {!inDshModal&&<button disabled={!ready} onClick={()=>startFlow('replay-603324')}>盛剑历史样例 ↗</button>}
         {!canConnectLocalRuntime()&&<span className="exhibit-public-mode">公开交互演示</span>}

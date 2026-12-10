@@ -46,6 +46,8 @@ body{margin:0}button,a,input,summary{-webkit-tap-highlight-color:transparent}but
 /* The first action should reveal the system's moving collaboration. */
 .exhibit .exhibit-actions .exhibit-demo-start{background:#245445;color:#fff;border:1px solid #245445;border-radius:20px;padding:8px 13px;text-decoration:none}
 .exhibit-public-mode{font-size:11px;letter-spacing:.04em;color:#61796c;white-space:nowrap}
+.exhibit-stock-link{font-size:12px;color:#315c50;white-space:nowrap;text-decoration:none;border:1px solid #c5d5c3;border-radius:16px;padding:6px 11px;background:#edf5ef}
+.exhibit-stock-link:hover{background:#dfece3;border-color:#7a9e8b}
 .exhibit-sample-source{font-size:12px;line-height:1.8;color:#5b7868}
 .exhibit-sample-source a{color:#246b57;text-underline-offset:3px}
 @media(max-width:1199px){
