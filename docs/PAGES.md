@@ -22,6 +22,8 @@
 
 ## 本机预览
 
+2026-12-10 三维展厅随 Pages 发布。预览版顶栏点「拆解智能体」，进入 `construct/` 的真实静态入口；可分享至某一零件。三维代码来自同仓 `apps/agent-construct`，不嵌入 DSH 页面，不访问任务／账户 API。构建自动附带三维入口和许可文件；独立运行、已实现与下轮计划见[展厅说明](../apps/agent-construct/README.md)。
+
 需要 Node.js 22.13+，在仓库根目录：
 
 ```bash

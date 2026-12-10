@@ -143,6 +143,7 @@ function PagesApp() {
     <div ref={banner} className="pages-banner">
       <div><strong>虾米看股 · Pages</strong><span>模拟研究 / 非实时行情</span></div>
       <nav aria-label="Pages 工具">
+        <a href={`${import.meta.env.BASE_URL}construct/`}>拆解智能体 ↗</a>
         {lead && <a href={replayUrl(lead)} onClick={event=>{
           if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
           event.preventDefault();openReplay(lead.id);

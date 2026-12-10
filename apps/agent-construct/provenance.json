@@ -1,0 +1,84 @@
+{
+  "origin": "personal-stock-agent/ui/institute/src/instrument",
+  "revision": "construct-v3",
+  "copied_at": "2026-12-05",
+  "ownership": "Public exhibit is maintained here; DSH keeps its existing version.",
+  "files": {
+    "model.ts": {
+      "origin_sha256": "5dc60af2ef3545eead677b8322f28a8709c379d3c397c8bae3ffa132ad579bcb",
+      "public_sha256": "027baec632a64c04dd26a9e4ee04a039f6eca73d3361e21bcf671e2ea6c0c753"
+    },
+    "stage.ts": {
+      "origin_sha256": "dd99b4937eca8a7cd5e82b139148ffbf17ca4a883b558ec21e3747efd86bbc18",
+      "public_sha256": "9288add33a23fad6329c78fd255f44a3bac4ed4e9dfa5ddd426c55caeba604aa"
+    },
+    "export-model.ts": {
+      "origin_sha256": "3a61e0c05341a98c0a8ac1d89c8f19dbe734ae7214f5b11ddc6794644f4a2bcd",
+      "public_sha256": "b2facc86e77532b3f8142e66e82af4d304a45addd07abf2342090af845c4d1be"
+    },
+    "flow.ts": {
+      "origin_sha256": "1b75ed5d7cd11d0923a69fd55416c2a2e2b6cd823e1ee5b3c29961abc219b63b",
+      "public_sha256": "ffc3e800e3b35405976af890f9116d99f1894d3fef471c5a2604385c51730927"
+    },
+    "instrument.css": {
+      "origin_sha256": "2f3acf076f837332081fa83134c9934f61c9212a01faf3b9e7a3ca98a02c0680",
+      "public_sha256": "fc6e90526cec63b8ebe1cca854f96575086fcf184660fe82dd096e8096eefaaf"
+    }
+  },
+  "adaptations": [
+    "stage.ts: removed private runtime signal adapter",
+    "model.ts: renamed unused callback parameter for strict TypeScript",
+    "components.json: allowlisted descriptive fields; removed file, anchor and implementation-status fields",
+    "parts.ts: removed account receipt and runtime reading types",
+    "ConstructApp.tsx and view.ts: independent public UI and allowlisted share state",
+    "v4: thicker jade bows and stone armor, modeled cracks/inlays, engraved bands, crystal clusters, portable vertex-colour surface pigment",
+    "v4: nine explicit mechanism phases, resettable child joints, timed review/output, camera following and component labels",
+    "v4: locally bundled AI-generated painted sky; active 3D structure remains real geometry",
+    "v5: outward-wound closed crystals, PBR transmission and volume, refractive local sky backdrop, subdued core light",
+    "v5: two-sided ring graduations, bearing cabochons, deterministic beveled front stone shards and flat visible inlays",
+    "v6: closed curled context leaves, layered ivory pages, indexed bearings and prompt loading rail",
+    "v6: archive base, 18 named record cartridges, six review shutters, supported retrieval track and read head",
+    "v6: seat candidates before opening review shutters; closer component camera; closed edge winding repaired",
+    "v7: seeded asymmetric mineral clusters, open-front curved chambers, indexed sockets and two late-phase evaluation dials",
+    "v7: segmented stone gate jaws, paired clasps, jade inlays, offset repairs, limestone striation and bronze patina vertex colours",
+    "v7: fixed ledger base, independent receipt seal, plan lifts over base rim before outward release; receipt follows completed release",
+    "v8: double-faced asymmetric stone crown guards, eight resettable jade iris leaves, separate time dial and raised candidate crystal",
+    "v8: remaining four armor petals use staggered fractured stone, clipped corners, flat inlays, individual mends and jade interior lining",
+    "v8: shared muted metal/stone/jade palette, broad washes and directional grain; extra interior tessellation and edge wear baked into portable vertex colours",
+    "v9: deterministic tileable painted maps (stone craquelure with seam dust, jade tesserae) on authored slab UVs, embedded in GLB",
+    "v9: dark umber seam bed and crack ribbons; seam feet tinted with dust in vertex colours",
+    "v9: assembled-pose sheltering baked into vertex colours, darker jade lining, interior court and gate point lights",
+    "v9: rear meanders on alternating plates, bronze bow edges, sage bow jade, cabochons instead of bright bulbs",
+    "v10: interior hall (bulkhead strips, arched niches, three amber-lit galleries, upper conduits, return ribs, light spine, keel horns), excluded from picking",
+    "v10: onion shell profile by monotone cubic stations, bronze shoulder ring under the crown, warm back-hall point light",
+    "v11: Blender 5.2 sculpted hero meshes (outward blooming lotus petals, guardian crests, plump emerald jewel, golden bow knuckles and shoulder capitals, crystal memory steles, turret corbels, stepped keel spire) saved as .blend/.glb and compiled to synchronous quantized meshes",
+    "v11: scaled beveled jade bows with warm amber seam glow, two-tier stone-and-gold domed cupola, translucent cyan-aqua context scroll and memory shutters, crown/memory point lights",
+    "v12: 32-degree PerspectiveCamera replacing CAD orthographic view, selective linear-HDR UnrealBloomPass (threshold 1.48), true PBR gilt metals (metalness 0.68-0.84)",
+    "v12: S-curve crown sky-streamers with floating rune seals, side-docked dual gold/cyan energy arcs clearing the core face, holographic emerald plan card and scroll receipt, stardust motes and living idle clockwork",
+    "v13: analytical 3D half-space gemstone clipper (clipGemSolid) producing staggered-kite octahedral emerald core (imperialCoreCrystal) and razor-pointed hexagonal quartz obelisks (grownCrystal) with optical edge chamfers and true per-facet planar normals",
+    "v13: high-IOR (1.78) emerald volume shell refracting a 22.5-degree staggered opaque radiant emerald heart, 8-claw royal lotus polar settings, orbital halo, recessed jade gimbal bearings, chiseled gold rune grooves and bronze-and-gold codex reliquaries; shelter dust excluded from glass and crystal",
+    "v14: rigid inner-chassis (flanged drive-tower, double-chord trusses, two-story side bastions) and 6x3 3-tier articulated shell (shoulder pauldrons, belly cuirass, keel tassets) eliminating ghost-shell clutter at 100% separation",
+    "v14: automobile-grade mechanical sub-assemblies across all 26 components (twin-pawl cutoff ratchet, centrifugal session governor, mated busbar reliquary/MCP racks, open-aperture opposed twin-reactor bridge, twin-arm optical governor & caliper bridge, 5-pin vault bolts, 36-blade memory array & 3-roller read gantry) plus 3D exploded slots, dashed datum guides and L4 sub-joint micro-explosion",
+    "v15: functional alignment via 3 retail-investor situational scenarios (chase-guard, drawdown-audit, full-loop) with floating 3D mechanic-to-duty callouts, 6-organ spectral energy hues, non-alpha-sorting 3D spotlight dimming, and upstream/downstream dependency pulse arcs",
+    "v15: full Level-4 sub-part decomposition (26 components x 4 = 104 named mechanical sub-assemblies in subparts.ts) with independent 3D separation, 104 callout pins, brass micro-datum lines, allowlisted deep links and component-level GLB export",
+    "v16: dual-identity multi-agent active-investment grounding (system-map.ts): 6 outer-margin Agent Station Plaques tethered directly to 3D organs, honest 3-engine badges (Autonomous LLM Agent vs Quant Sandbox vs Deterministic Rule/Risk Code), 24h proactive market-cycle bar, structured handoff/red-vs-blue work-order cards (including public 603324 historical simulation replay), X-Ray system lens (#xray=1) and direct product module links",
+    "v17: Ling-Cage abyssal vault x Star-Ring drydock megastructure topology (A x B fusion): broke single-sphere clustering into an R=3.84m double-chord Star-Ring mounting 6 spatially disjoint semi-cutaway heavy Agent nacelles (>3.35m apart) around a 3.6m emerald supercomputer core, added 4 new watertight Blender 5.2 sculpts (nacelle_cowl, monolith_pillar, dock_claw, vault_gear; 15 sculpts total), deterministic Blender 5.2 EEVEE volumetric abyss backdrop (sky-abyss-v2.jpg), R=3.32m micro-scale inspection catwalk with tiny engineer figures, 9 hanging catenary cables, overhead gantry cranes and 14 cross-ring glowing pipelines",
+    "v18: concept-grade architectural waveguide busways & high-energy multi-agent kinematics: replaced floating diagonal pipes with 14 depth-tested recessed waveguide trenches inside the 0.74m bronze/verdigris Warren-truss Star-Ring deck & 5 Radial Box-Girders; added unified pod_cradle barrel hulls & raw-cut deep imperial-emerald monolith spires (17 Blender 5.2 sculpts total), Romanesque arched dark sanctuary backdrop, arched side viaduct piers and 3/4 perspective framing; upgraded single-dot linear flow to multi-volley HDR laser comet bursts + port shockwaves + crimson veto shield + concurrent 6-station meshing gears/ratchets/counter-whipping red-vs-cyan gyro rings + 3-beat telemetry HUD & 1x/1.6x patrol tempo",
+    "v19: Horizontal Octagonal Obsidian-Jade Citadel Plinth rebuild per user-selected Direction D reference: removed vertical Ferris-wheel depth overlap and ghostly back crystal column; built 8-sided dark obsidian & celadon-jade citadel platform with cliff-skirt substructure, 16 alternating cyan/amethyst crystal pylons, stepped engraved central astrolabe plaza, rectangular portal gantry arch suspending the polyhedral emerald gyroscope, 5 outer architectural machinery districts (north upright cyan chronograph wheel & column, west 2-story sapphire archive factory with 4 horizontal brass roof drums & twin robotic arms, east square-caged green/amber glass lantern reactors & flat brass watch-dial gauges, southeast obsidian bastion with golden vault doors & golden ledger altar, southwest amethyst stele rotunda & planetary clockwork), sunken radial & perimeter dual-rail maglev tracks with Blender 5.2 3D translucent maglev_shuttle capsules (18 sculpts total), and misty basalt chasm canyon backdrop",
+    "v20: Panoramic flow default, domain-semantic 3D holograms, moving shuttle payload tags, in-situ 26-component cross-district arcs & 2D-to-3D synchronized software architecture blueprint: flipped flow camera default to Panoramic Citadel Sandtable (following=false) keeping all 6 Station Signboards visible with sender/target/receiver handoff badges; attached 3D-tracked moving work-order payload pills onto active Maglev Shuttle Capsules; added 6 domain-semantic 3D holographic projections (15:00 candlestick cutoff guillotine, floating financial report pages & MCP return slates, 3D diverging emerald-upside vs amber-drawdown probability fan curves, ice-cyan pro vs crimson critic balance scales & price band, 5 horizontal risk-gate laser tripwires across the golden vault doorway, and rotary optical retrieval scan curtain); enabled in-situ 26-component spotlight & high-arch cross-district cyan/gold dependency arcs without hiding the citadel, paired with a bidirectional 2D 6-Station x 26-Component Software Architecture Blueprint Matrix & shape-to-codeSymbol decoder bar",
+    "v21: Floating no-cabinet astrolabe plinth, full-citadel dynamic crystal cores, live DSH 3089 runtime telemetry & 26-component real source code linkage (plus synced replacement of 3089 embedded astrolabe): removed the 3.75m tall 8-sided cabinet base under the deck in favor of a shallow 0.28m chamfered floating astrolabe stone bevel filling the viewport; animated all Agent crystal cores (dual counter-spinning refracting central emerald core + 3D orbital diamond halo, 3 swirling East reactor crystal hearts, 18 harmonic-wave SW memory steles + central dreaming crystal & 3D coils, North column plasma & ranking prism, West session & MCP crystals, SE vault crystals, and 16 perimeter rim crystal pylons with 3.1x live-running overdrive); added loopback read-only bridge (local-agent-bridge.mjs + live-runtime.ts) linking real personal-stock-agent tasks, tool-call traces, quant DAG nodes, market observations, paper receipts & all 26 real Python/JS source excerpts in local/DSH modes while keeping public GitHub Pages builds 100% static and isolated"
+  ],
+  "current_revision": "construct-v22-public-exhibit-and-runtime-check",
+  "updated_at": "2026-12-10",
+  "added_files": {
+    "src/instrument/surfaces.ts": "0438ae4f4eaf983a32b4a7a8730e832323a62017683c64f8fc4fda4ad72cf13d",
+    "src/assets/sky-painted-v1.jpg": "4f6fc26f9ccd77dd2a0264aa83390e0fea55b2f145a25017cb6e6d5724d42767",
+    "src/assets/sky-abyss-v2.jpg": "39d0752e90f56d1f2885278f58232ef69c5313a9841aee1874aa6809d33e151a",
+    "src/instrument/blender-parts.ts": "28078e16a29f39d2e7640c5c80992254923c23f97d6f8a54ba0224408e35f760",
+    "src/instrument/sculpt.ts": "cf4e086809459a5cb0543ef54afbb35e6853114947badc732a1983cadeb3510e",
+    "src/instrument/pigment.ts": "6b94553b0844954949ee0af23ecbbb7a70c68663af3942a4e95d46b437e700c0",
+    "src/instrument/subparts.ts": "1da18962bcaf11d78dec824183e6443b79c132b48e3e8aa3da4cf41162b49d11",
+    "src/instrument/system-map.ts": "ef2cf2021619e6946ea3809465b477d336954e9b89d8653c67b668bfa4aef47b",
+    "src/instrument/live-runtime.ts": "01ed2c77aff80200ad90b91324a46403ac7bd504d851989e5f260d2439f7989f"
+  }
+}

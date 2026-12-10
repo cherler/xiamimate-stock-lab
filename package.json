@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/agent-construct"
   ],
   "scripts": {
     "dev": "bash scripts/dev.sh",
@@ -11,7 +12,7 @@
     "dev:web": "npm run dev --workspace @xiamimate-stock-lab/web",
     "dev:standalone": "npm run dev --workspace @xiamimate-stock-lab/web -- --base /",
     "dev:pages": "vite --config pages/vite.config.ts",
-    "build:pages": "tsc --project pages/tsconfig.json && vite build --config pages/vite.config.ts",
+    "build:pages": "tsc --project pages/tsconfig.json && npm run check --workspace @xiamimate-stock-lab/agent-construct && vite build --config pages/vite.config.ts",
     "preview:pages": "vite preview --config pages/vite.config.ts",
     "replay:cases": "node --experimental-strip-types scripts/replay-cases.mjs",
     "test:pages": "node --experimental-strip-types --test pages/src/*.test.ts && node scripts/test-pages-ui.mjs",
@@ -21,7 +22,11 @@
     "sync:tokens": "node scripts/sync-brand-tokens.mjs",
     "check:tokens": "node scripts/sync-brand-tokens.mjs --check",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check:backends": "python scripts/check-backends.py"
+    "check:backends": "python scripts/check-backends.py",
+    "dev:construct": "npm run dev --workspace @xiamimate-stock-lab/agent-construct",
+    "build:construct": "npm run build --workspace @xiamimate-stock-lab/agent-construct",
+    "preview:construct": "npm run preview --workspace @xiamimate-stock-lab/agent-construct",
+    "test:construct": "node scripts/test-agent-construct.mjs"
   },
   "engines": {
     "node": ">=22"

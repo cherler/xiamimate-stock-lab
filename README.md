@@ -42,6 +42,8 @@
 
 ## 先在本地体验 Pages
 
+**投资星仪三维展厅：** 在 Pages 顶栏点「拆解智能体」，可展开六个功能器官、26 个工程零件和信息流，也可导出 GLB。独立启动使用 `npm run dev:construct`，不需要 DSH 或后台服务。[体验、设计与本轮进度](apps/agent-construct/README.md)
+
 需要 Node.js 22.13+。
 
 ```bash

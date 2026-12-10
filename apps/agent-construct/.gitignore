@@ -1,0 +1,3 @@
+node_modules/
+# Local Blender autosave; the maintained .blend source is tracked.
+*.blend1

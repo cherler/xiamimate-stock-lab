@@ -8,6 +8,8 @@ on:
       - 'LICENSING.md'
       - 'pages/**'
       - 'apps/web/**'
+      - 'apps/agent-construct/**'
+      - 'scripts/test-agent-construct.mjs'
       - 'scripts/test-pages-ui.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -32,6 +34,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:pages
+      - run: npm run test:construct
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
