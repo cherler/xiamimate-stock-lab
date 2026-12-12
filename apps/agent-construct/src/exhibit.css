@@ -55,3 +55,7 @@ body{margin:0}button,a,input,summary{-webkit-tap-highlight-color:transparent}but
   .exhibit-heading{flex:1;min-width:0}
   .exhibit .exhibit-actions{flex:1 0 100%;flex-wrap:wrap;margin-left:0;gap:8px 14px}
 }
+
+.astro-ai { margin: 8px 0 14px; }
+.astro-ai button { border: 1px solid #849b9e; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font: inherit; padding: 6px 10px; margin-right: 5px; }
+.astro-ai iframe { display: block; width: 100%; height: min(490px, 72vh); margin-top: 8px; border: 0; border-radius: 7px; }

@@ -71,6 +71,7 @@ export function ConstructApp({
   const [exportState,setExportState]=useState<'ready'|'busy'|'error'>('ready');
   const [shareState,setShareState]=useState<'ready'|'copied'|'manual'>('ready');
   const [shareLink,setShareLink]=useState('');
+  const [aiExhibit,setAiExhibit]=useState<{title:string;material:string}|null>(null);
   const host=useRef<HTMLDivElement>(null),aside=useRef<HTMLElement>(null),api=useRef<Stage|null>(null);
   const flowBarRef=useRef<HTMLDivElement>(null);
   const current=useRef(view);current.current=view;
@@ -492,6 +493,13 @@ export function ConstructApp({
     return p?{tag:st?st.engineTag+' · '+st.codeModule:p.role,title:(st?st.agentRole+' · ':'')+p.name,desc:st?st.visualCue+' — '+st.tagline:p.purpose}:null;
   },[hovered,inSubpartMode]);
 
+  function explainSelection() {
+    const selected = engineering ? component : blueprintCompId ? componentById.get(blueprintCompId) : null;
+    if (activeStep) setAiExhibit({title:activeStep.name,material:[scenario.name,stepText,stepMechanic,stepDuty,'输入：'+stepInput.join('、'),'输出：'+stepOutput].join('\n')});
+    else if (selected) setAiExhibit({title:selected.name,material:[station.agentRole,selected.summary,'输入：'+selected.input,'输出：'+selected.output].join('\n')});
+    else setAiExhibit({title:station.agentRole,material:[part.name,station.tagline,part.purpose,station.visualCue,'组件：'+internal.map(c=>c.name).join('、')].join('\n')});
+  }
+
   return <main className={'astro exhibit'+(xray?' is-xray':'')}>
     <header className="astro-head">
       <a className="exhibit-brand" href={inDshModal?home:'https://xiamimate.com/'} aria-label={inDshModal?'返回虾米看股':'返回虾米伙伴首页'}><Icon name="decide"/><span>{inDshModal?'虾米看股':'虾米伙伴'}</span></a>
@@ -698,6 +706,14 @@ export function ConstructApp({
               onClick={()=>selectPart(i)} style={{'--part':p.color} as CSSProperties}><Icon name={p.id}/><span>{p.name}</span></button>;
           })}
         </nav>
+        <div className="astro-ai">
+          <button type="button" onClick={explainSelection}>{aiExhibit?'重新选取当前展品':'AI 解读当前展品'}</button>
+          {aiExhibit&&<>
+            <button type="button" onClick={()=>setAiExhibit(null)}>收起</button>
+            <iframe key={aiExhibit.title+aiExhibit.material} title="投资星仪 AI 解读" src="https://api.xiamimate.com/api/llm/astrolabe/panel" referrerPolicy="no-referrer"
+              onLoad={e=>e.currentTarget.contentWindow?.postMessage({type:'xiamimate:context',project:'astrolabe',...aiExhibit},'https://api.xiamimate.com')}/>
+          </>}
+        </div>
         {flowIndex>=0?<section className="exhibit-flow-detail" aria-label="当前流转">
           <div className="exhibit-scenario-box"><span>{scenario.badge}</span><p>{scenario.persona}</p></div>
           {scenarioId==='replay-603324'&&<p className="exhibit-sample-source">按公开买卖点与规则编排动作。<a href={home.replace(/\/?$/,'/')+'#/companies/603324'}>查看原始公开样例 ↗</a></p>}
