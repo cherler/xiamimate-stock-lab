@@ -1,8 +1,6 @@
 # 投资星仪
 
-主动投资多智能体系统的 3D 拆解与协作展厅。保留悬浮星盘、六大工区、26 个软件组件和 104 个子件；点击组件看职责与输入输出，播放信息流看它们怎样交接。
-
-[打开公开展厅](https://cherler.github.io/xiamimate-stock-lab/construct/) · [虾米伙伴首页](https://xiamimate.com/) · [虾米看股](https://cherler.github.io/xiamimate-stock-lab/)
+公开版是一座可逐层拆装的机械星盘，含六组机关、26 个组件和 104 个子件。[打开公开展厅](https://cherler.github.io/xiamimate-stock-lab/construct/) · [虾米伙伴首页](https://xiamimate.com/)
 
 源码公开，限非商业使用。遵循仓库 [PolyForm Noncommercial 1.0.0](../../LICENSE)；第三方依赖见 [THIRD_PARTY.txt](THIRD_PARTY.txt)。
 
@@ -10,10 +8,12 @@
 
 | 方式 | 数据与行为 | 如何进入 |
 | --- | --- | --- |
-| GitHub Pages 公开展厅 | 静态模型、九段协作机理、三个虚构处境和已授权公开的盛剑科技历史规则样例；可主动打开 AI 解读公开工位、组件或演示步骤 | 首页「投资星仪」；星仪顶部「虾米看股 ↗」进入原看股应用 |
+| GitHub Pages 公开展厅 | 旋转、拆解、单独观察、光流与 GLB 导出 | 站点根地址及 /construct/ |
 | 本机运行监视 | 只读本机保存的真实任务、工具步骤、量化节点、市场快照、记忆统计和日结；每 3 秒尝试刷新 | `npm run dev:construct`，打开 `http://127.0.0.1:5238/` |
 
-公开版提供交互和动作展示。它不在 GitHub Pages 上运行 DSH、调用模型或执行交易。本机已完成的任务可以回放；回放与正在执行的任务分别标记。展示的是六个功能工位，不代表后台同时有六个独立 LLM Agent。
+公开入口为 `src/gallery.tsx`，不挂载投资工作台。仓库根目录运行 `npm run dev:pages` 可预览。以下工作台、处境与任务回放均为原本地工具的说明。
+
+## 本机工具
 
 ## 第一次看什么
 

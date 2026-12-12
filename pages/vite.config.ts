@@ -5,6 +5,7 @@ import { constructNotices } from "../apps/agent-construct/static-assets";
 
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  publicDir: false,
   base: process.env.PAGES_BASE || "/xiamimate-stock-lab/",
   plugins: [react(),constructNotices('construct/')],
   define: { "import.meta.env.VITE_STATIC_PREVIEW": JSON.stringify("true") },
@@ -12,7 +13,7 @@ export default defineConfig({
     outDir: "../dist/pages", emptyOutDir: true,
     rollupOptions: {
       input: {
-        workspace: fileURLToPath(new URL("index.html", import.meta.url)),
+        gallery: fileURLToPath(new URL("index.html", import.meta.url)),
         construct: fileURLToPath(new URL("construct/index.html", import.meta.url)),
       },
     },

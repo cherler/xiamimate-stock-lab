@@ -376,7 +376,7 @@ try{
     }
   }
 
-  // DOM contract test substitutes only the GPU. The public UI, routing and
+  // Local workbench regression test substitutes only the GPU. The UI, routing and
   // component catalog are real; actual WebGL is checked separately in-browser.
   const dom=new JSDOM('<html><head><meta name="xiami-home" content="../"/></head><body><div id="root"></div></body></html>',{
     url:'https://example.test/renamed-repo/construct/#part=research&component=context&detail=57',pretendToBeVisual:true,
@@ -452,5 +452,45 @@ try{
   // Browsable entry survives a GitHub Pages repository rename.
   assert.match(await readFile(path.join(root,'pages/src/main.tsx'),'utf8'),/BASE_URL\}construct\//);
   dom.window.close();
+
+  // Pages uses a separate entry. Legacy account URLs must open the art alone.
+  for(const file of ['pages/index.html','pages/construct/index.html']){
+    const html=await readFile(path.join(root,file),'utf8');
+    assert.match(html,/agent-construct\/src\/gallery\.tsx/);
+    assert.doesNotMatch(html,/工作台|看股|交易|\/src\/main\.tsx/);
+  }
+  const publicPage=new JSDOM('<div id="root"></div>',{
+    url:'https://example.test/renamed-repo/#/companies/603324',pretendToBeVisual:true,
+  });
+  publicPage.window.matchMedia=()=>({matches:true});
+  for(const key of ['window','document','navigator','location','history','HTMLElement','Element','Node','MutationObserver','Event','HashChangeEvent']){
+    Object.defineProperty(globalThis,key,{configurable:true,value:key==='window'?publicPage.window:publicPage.window[key]});
+  }
+  const gallery=path.join(temp,'gallery.mjs');
+  await build({entryPoints:[path.join(app,'src/gallery.tsx')],bundle:true,format:'esm',platform:'browser',outfile:gallery,
+    jsx:'automatic',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},
+    plugins:[{name:'gallery-test-double',setup(b){b.onLoad({filter:/instrument\/stage\.ts$/},()=>({contents:stageStub,loader:'ts'}));}}],
+  });
+  await import(pathToFileURL(gallery));
+  await until(()=>document.querySelector('.scene')?.dataset.renderer==='test','public gallery');
+  assert.equal(document.querySelectorAll('.organs button').length,6);
+  assert.doesNotMatch(document.body.innerText||document.body.textContent,/持仓|工单|交易|看股|603324/);
+  click('.strip','拆开');
+  await until(()=>document.querySelector('input[type=range]').value==='100','assembly opens');
+  document.querySelectorAll('.organs button')[3].click();
+  await until(()=>document.querySelector('.caption button'),'select group');
+  click('.caption','单独观察');
+  await until(()=>document.querySelector('.units button'),'inspect group');
+  document.querySelector('.units button').click();
+  await until(()=>document.querySelector('[aria-label="子件"]'),'inspect part');
+  assert.equal(document.querySelectorAll('.units button').length,4);
+  click('.tools','复位');
+  await until(()=>document.querySelector('.organs'),'reset');
+  click('.strip','逐幕光流');
+  await until(()=>document.querySelector('.number')?.textContent.includes('01 / 09'),'manual light show');
+  click('.strip','下一幕');
+  await until(()=>document.querySelector('.number')?.textContent.includes('02 / 09'),'next scene');
+  publicPage.window.close();
+  console.log('PASS: both gallery entries, old stock link, assembly, nested inspection, reset, reduced motion');
   console.log('PASS: 26 components, 9 mechanism phases, no motion drift, waiting/receipt/review ordering, colored GLB with painted-map UVs, deterministic seamless stone/jade tiles, bounded interior sheltering, onion shell clearance, interior hall never touched by organs in any phase, old/new deep links and cross-component UI.');
 }finally{await rm(temp,{recursive:true,force:true});}

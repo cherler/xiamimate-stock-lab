@@ -27,6 +27,7 @@ export type LiveRuntimeOverlay={
   livePayloads?:{track:number;label:string;tone:'cyan'|'gold'|'emerald'|'crimson'|'violet'}[];
 }|null;
 type Hooks={
+  presentation?:'gallery'|'workbench';
   select:(i:number)=>void;
   spread:(n:number)=>void;
   lost:()=>void;
@@ -247,13 +248,16 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
     const line=new T.Line(geometry,subGuideMaterial);line.frustumCulled=false;line.visible=false;rig.add(line);return line;
   });
 
-  const overlay=document.createElementNS(svgNS,'svg');overlay.classList.add('instrument-leaders');overlay.setAttribute('aria-hidden','true');host.append(overlay);
+  // The gallery provides controls separately, without workspace labels.
+  const gallery = hooks.presentation === 'gallery';
+  const labels = gallery ? document.createDocumentFragment() : host;
+  const overlay=document.createElementNS(svgNS,'svg');overlay.classList.add('instrument-leaders');overlay.setAttribute('aria-hidden','true');labels.append(overlay);
   function marker(label:string,aria:string,choose:()=>void,accent?:string){
     const line=document.createElementNS(svgNS,'path'),dot=document.createElementNS(svgNS,'circle'),glyph=document.createElementNS(svgNS,'path');
     dot.setAttribute('r','3');glyph.classList.add('instrument-glyph');overlay.append(line,dot,glyph);
     const button=document.createElement('button');button.type='button';button.className='instrument-pin';button.textContent=label;
     if(accent)button.style.setProperty('--pin-accent',accent);
-    button.setAttribute('aria-label',aria);button.addEventListener('click',choose);host.append(button);
+    button.setAttribute('aria-label',aria);button.addEventListener('click',choose);labels.append(button);
     return {line,dot,glyph,button};
   }
   const markers=parts.map((part,i)=>{
@@ -300,7 +304,7 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
   const shuttleTagPool=Array.from({length:6},()=>{
     const el=document.createElement('div');
     el.className='shuttle-payload-tag';el.hidden=true;el.setAttribute('aria-hidden','true');
-    host.append(el);
+    labels.append(el);
     return el;
   });
 
@@ -309,7 +313,7 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
   callout.className='instrument-flow-callout';callout.hidden=true;callout.setAttribute('aria-hidden','true');
   const calloutMech=document.createElement('span');calloutMech.className='callout-mech';
   const calloutDuty=document.createElement('strong');calloutDuty.className='callout-duty';
-  callout.append(calloutMech,calloutDuty);host.append(callout);
+  callout.append(calloutMech,calloutDuty);labels.append(callout);
   let calloutData:{mechanic:string;duty:string;part:number}|null=null;
 
   // Elevated ~35.5-deg symmetric 3/4 overview matching the user's chosen Octagonal Citadel Plinth reference!
@@ -345,6 +349,7 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
     m.button.classList.toggle('chosen',chosen);m.line.classList.toggle('chosen',chosen);m.dot.classList.toggle('chosen',chosen);
   }
   function layoutPins(){
+    if(gallery)return;
     const edgeLabels:Label[]=[];
     const inWorldBoxes:{m:Marker;anchor:Point;x:number;y:number;w:number;h:number;below:boolean}[]=[];
     const inSubMode=engineering&&subpartSeparation>.08&&Boolean(selectedComponent);
@@ -604,7 +609,7 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
       model.spotlight(({part,component})=>component==='policy'?1.0:part===selected?1.14:1.04);
       return;
     }
-    if(spotlightOrgan||amount>.12){
+    if(spotlightOrgan||(!gallery&&amount>.12)){
       model.spotlight(({part})=>part===selected?1.14:.40);
       return;
     }
@@ -1006,6 +1011,12 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
     const {skin,organs}=assemblyPose(amount);
     let span=(detailDiameter?detailDiameter*1.25*subExpand:partSize?Math.max(partSize.y+partSize.z*.35,partSize.x*.65)*1.52:6.15+skin*.45+organs*2.2)*(width<440?1.08:1)/zoom;
     let minWidth=detailDiameter?detailDiameter*1.32*subExpand:partSize?(partSize.x+partSize.z*.32)*1.86:14.2+skin*1.1+organs*3.6;
+    // Fit the wide octagonal base between the header and controls. Portrait
+    // views are width-limited, landscape views need vertical clearance.
+    if(gallery&&!partSize){
+      minWidth=11.1+skin*.45+organs*1.4;
+      span=(8.7+skin*.3+organs*1.7)/zoom;
+    }
     if(flowStep>=0&&demonstration.visible&&following){
       const bounds=new T.Box3();flowSteps[flowStep].active.forEach(id=>bounds.expandByObject(model.pieces.get(id)!));
       const size=bounds.getSize(new T.Vector3());bounds.getCenter(look);
@@ -1018,6 +1029,11 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
     previousLook.copy(look);previousHalf=half;
     look.y+=rig.position.y*.35;
     camera.aspect=width/height;
+    if(gallery){
+      // Leave the control caption below the base, without shifting pointer picking.
+      const lift=partSize?0:clamp((width/height-1)*.12,0,.08);
+      camera.setViewOffset(width,height,0,height*lift,width,height);
+    }
     const dist=Math.max(.90,half/tanHalfFov*1.20);
     camera.near=Math.max(.08,dist*.14);camera.far=dist+38;
     camera.position.copy(look).add(temporary.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist));
@@ -1083,7 +1099,7 @@ export function instrumentStage(host:HTMLDivElement,hooks:Hooks,software=false){
     if(points.size>1){const d=distance();if(d&&gesture.distance)magnify(d/gesture.distance);gesture.distance=d;gesture.mode='pinch';return;}
     const dx=e.clientX-gesture.start.x,dy=e.clientY-gesture.start.y;
     if(gesture.mode==='tap'&&Math.hypot(dx,dy)>5){
-      gesture.mode=gesture.hit!==undefined&&!isolated&&Math.abs(dy)>Math.abs(dx)*1.35?'pull':'orbit';
+      gesture.mode=gesture.hit!==undefined&&!isolated&&!engineering&&Math.abs(dy)>Math.abs(dx)*1.35?'pull':'orbit';
       if(gesture.mode==='pull'&&gesture.hit)hooks.select(gesture.hit.part);
     }
     if(gesture.mode==='pull'){
